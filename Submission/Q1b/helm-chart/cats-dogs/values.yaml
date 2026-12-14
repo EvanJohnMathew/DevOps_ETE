@@ -1,0 +1,30 @@
+replicaCount: 2
+
+image:
+  repository: cats-dogs
+  tag: v2
+  pullPolicy: IfNotPresent
+
+service:
+  type: NodePort
+  port: 80
+  nodePort: 30081
+
+# Non-sensitive settings -> rendered into a ConfigMap
+config:
+  appTitle: "Cats vs Dogs (Helm release)"
+  themeColor: "#4a6fa5"
+  logLevel: "info"
+
+# Sample credentials -> rendered into a Secret (placeholders only; override with --set at install time)
+db:
+  username: "sample_user"
+  password: "change-me-placeholder"
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 64Mi
+  limits:
+    cpu: 250m
+    memory: 128Mi

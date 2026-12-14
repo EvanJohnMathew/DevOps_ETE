@@ -1,0 +1,60 @@
+# Q1b tasks 3+4: same Deployment, now injecting the ConfigMap (env) and the Secret
+# (env vars + read-only mounted files). The container image is NOT modified.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cats-dogs
+  namespace: catsdogs
+  labels:
+    app: cats-dogs
+spec:
+  replicas: 4
+  selector:
+    matchLabels:
+      app: cats-dogs
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  template:
+    metadata:
+      labels:
+        app: cats-dogs
+    spec:
+      containers:
+        - name: cats-dogs
+          image: cats-dogs:v2
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 3000
+          envFrom:
+            - configMapRef:
+                name: cats-dogs-config
+          env:
+            - name: DB_USERNAME
+              valueFrom:
+                secretKeyRef: { name: cats-dogs-db-secret, key: DB_USERNAME }
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef: { name: cats-dogs-db-secret, key: DB_PASSWORD }
+          volumeMounts:
+            - name: db-secret
+              mountPath: /etc/secrets
+              readOnly: true
+          resources:
+            requests: { cpu: "100m", memory: "64Mi" }
+            limits: { cpu: "250m", memory: "128Mi" }
+          readinessProbe:
+            httpGet: { path: /health, port: 3000 }
+            initialDelaySeconds: 2
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: { path: /health, port: 3000 }
+            initialDelaySeconds: 5
+            periodSeconds: 10
+      volumes:
+        - name: db-secret
+          secret:
+            secretName: cats-dogs-db-secret
+            defaultMode: 0400

@@ -1,0 +1,7 @@
+*.pdf
+!Submission/**/*.pdf
+__pycache__/
+node_modules/
+*.raw.png
+*.tmp.html
+image.tar

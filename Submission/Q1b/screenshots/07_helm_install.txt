@@ -1,0 +1,37 @@
+# Task 5 - Package and deploy with Helm (release: cats-dogs-release)
+
+PS> helm package helm\cats-dogs -d helm
+Successfully packaged chart and saved it to: helm\cats-dogs-0.1.0.tgz
+
+PS> helm install cats-dogs-release helm\cats-dogs -n catsdogs-helm --create-namespace --wait --timeout 3m
+NAME: cats-dogs-release
+LAST DEPLOYED: Mon Dec 14 08:41:06 2026
+NAMESPACE: catsdogs-helm
+STATUS: deployed
+REVISION: 1
+DESCRIPTION: Install complete
+TEST SUITE: None
+NOTES:
+Cats vs Dogs release "cats-dogs-release" (revision 1) deployed.
+Open: http://localhost:30081
+
+PS> helm list -n catsdogs-helm
+NAME             	NAMESPACE    	REVISION	UPDATED                              	STATUS  	CHART          	APP VERSION
+cats-dogs-release	catsdogs-helm	1       	2026-12-14 08:41:06.9747965 +0530 IST	deployed	cats-dogs-0.1.0	v2         
+
+PS> kubectl get all -n catsdogs-helm
+NAME                                     READY   STATUS    RESTARTS   AGE
+pod/cats-dogs-release-5d48477c5f-gz8rf   1/1     Running   0          2s
+pod/cats-dogs-release-5d48477c5f-lzsq5   1/1     Running   0          2s
+
+NAME                            TYPE       CLUSTER-IP    EXTERNAL-IP   PORT(S)        AGE
+service/cats-dogs-release-svc   NodePort   10.96.31.98   <none>        80:30081/TCP   2s
+
+NAME                                READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/cats-dogs-release   2/2     2            2           2s
+
+NAME                                           DESIRED   CURRENT   READY   AGE
+replicaset.apps/cats-dogs-release-5d48477c5f   2         2         2       2s
+
+PS> curl.exe -s http://localhost:30081/health
+{"status":"ok","version":"v2","pod":"cats-dogs-release-5d48477c5f-lzsq5"}

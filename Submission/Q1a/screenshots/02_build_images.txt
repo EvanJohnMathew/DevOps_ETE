@@ -1,0 +1,12 @@
+# Step 2 - Build Docker images v1 and v2
+
+PS> docker build -q -t cats-dogs:v1 --build-arg APP_VERSION=v1 app
+sha256:5ff8f4eba03a7f921e28373d401ebd495608f4253f0519cd72e6f7a074675ac3
+
+PS> docker build -q -t cats-dogs:v2 --build-arg APP_VERSION=v2 app
+sha256:6771467002648db992a7f3bc1dedd185cf445457fbc4abe828e7afa690a7ccce
+
+PS> docker images cats-dogs
+IMAGE          ID             DISK USAGE   CONTENT SIZE   EXTRA
+cats-dogs:v1   5ff8f4eba03a        232MB         57.8MB        
+cats-dogs:v2   677146700264        232MB         57.8MB        

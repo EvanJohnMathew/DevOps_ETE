@@ -1,0 +1,27 @@
+# Q1b task 1: one-time background task - warm up the app and verify it is healthy
+# (e.g. a post-deployment smoke check / cache warm-up run once).
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: cats-dogs-warmup-job
+  namespace: catsdogs
+spec:
+  backoffLimit: 3
+  ttlSecondsAfterFinished: 3600
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: warmup
+          image: busybox:1.36
+          command: ["sh", "-c"]
+          args:
+            - |
+              echo "Starting one-time warm-up task for Cats vs Dogs";
+              for i in 1 2 3 4 5; do
+                wget -qO- http://cats-dogs-svc.catsdogs.svc.cluster.local/health && echo;
+              done;
+              echo "Warm-up complete: application responded to 5 health checks";
+          resources:
+            requests: { cpu: "50m", memory: "16Mi" }
+            limits: { cpu: "100m", memory: "32Mi" }

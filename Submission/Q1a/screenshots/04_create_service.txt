@@ -1,0 +1,16 @@
+# Task 2 - Create Service to expose the application (NodePort 30080)
+
+PS> kubectl apply -f k8s\service.yaml
+service/cats-dogs-svc unchanged
+
+PS> kubectl get svc -n catsdogs
+NAME            TYPE       CLUSTER-IP      EXTERNAL-IP   PORT(S)        AGE
+cats-dogs-svc   NodePort   10.110.97.109   <none>        80:30080/TCP   16s
+
+PS> kubectl get endpoints cats-dogs-svc -n catsdogs
+Warning: v1 Endpoints is deprecated in v1.33+; use discovery.k8s.io/v1 EndpointSlice
+NAME            ENDPOINTS                       AGE
+cats-dogs-svc   10.1.0.46:3000,10.1.0.47:3000   16s
+
+PS> curl.exe -s http://localhost:30080/health
+{"status":"ok","version":"v1","pod":"cats-dogs-bcc9dd858-jbtsd"}

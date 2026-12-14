@@ -1,0 +1,4 @@
+# Step 1 - Run application unit/smoke tests
+
+PS> node app\test.js
+All tests passed

@@ -1,0 +1,44 @@
+# Q1a tasks 1, 3, 5: Deployment with 2 replicas, CPU/memory requests+limits, rolling-update strategy
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cats-dogs
+  namespace: catsdogs
+  labels:
+    app: cats-dogs
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: cats-dogs
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1          # at most 1 extra pod during the update
+      maxUnavailable: 0    # never drop below desired count -> zero downtime
+  template:
+    metadata:
+      labels:
+        app: cats-dogs
+    spec:
+      containers:
+        - name: cats-dogs
+          image: cats-dogs:v1
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 3000
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "64Mi"
+            limits:
+              cpu: "250m"
+              memory: "128Mi"
+          readinessProbe:
+            httpGet: { path: /health, port: 3000 }
+            initialDelaySeconds: 2
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: { path: /health, port: 3000 }
+            initialDelaySeconds: 5
+            periodSeconds: 10

@@ -1,0 +1,13 @@
+# Task 3 - CPU and memory requests and limits on the containers
+
+PS> kubectl get deployment cats-dogs -n catsdogs -o jsonpath='{.spec.template.spec.containers[0].resources}'; ''
+{"limits":{"cpu":"250m","memory":"128Mi"},"requests":{"cpu":"100m","memory":"64Mi"}}
+
+PS> kubectl describe deployment cats-dogs -n catsdogs | Select-String -Pattern 'Limits|Requests|cpu|memory'
+
+    Limits:
+      cpu:     250m
+      memory:  128Mi
+    Requests:
+      cpu:         100m
+      memory:      64Mi

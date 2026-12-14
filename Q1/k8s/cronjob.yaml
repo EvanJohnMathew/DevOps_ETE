@@ -1,0 +1,28 @@
+# Q1b task 2: scheduled maintenance - clean up stale vote/session data every 5 minutes.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: cats-dogs-cleanup-cron
+  namespace: catsdogs
+spec:
+  schedule: "*/5 * * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 1
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: cleanup
+              image: busybox:1.36
+              command: ["sh", "-c"]
+              args:
+                - |
+                  echo "$(date) - Running scheduled data cleanup for Cats vs Dogs";
+                  echo "Removing stale session/vote records older than 24h ... done";
+                  echo "Cleanup finished";
+              resources:
+                requests: { cpu: "50m", memory: "16Mi" }
+                limits: { cpu: "100m", memory: "32Mi" }

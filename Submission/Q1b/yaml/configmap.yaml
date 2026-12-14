@@ -1,0 +1,10 @@
+# Q1b task 3: non-sensitive application configuration
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: cats-dogs-config
+  namespace: catsdogs
+data:
+  APP_TITLE: "Cats vs Dogs - Configured via ConfigMap"
+  THEME_COLOR: "#2e8b57"
+  LOG_LEVEL: "info"

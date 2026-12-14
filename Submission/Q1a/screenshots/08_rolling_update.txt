@@ -1,0 +1,38 @@
+# Task 5 - Rolling update to new image version cats-dogs:v2
+
+PS> kubectl annotate deployment cats-dogs -n catsdogs kubernetes.io/change-cause='Initial release cats-dogs:v1' --overwrite
+deployment.apps/cats-dogs annotated
+
+PS> kubectl set image deployment/cats-dogs cats-dogs=cats-dogs:v2 -n catsdogs
+deployment.apps/cats-dogs image updated
+
+PS> kubectl annotate deployment cats-dogs -n catsdogs kubernetes.io/change-cause='Rolling update to cats-dogs:v2' --overwrite
+deployment.apps/cats-dogs annotated
+
+PS> kubectl get pods -n catsdogs
+NAME                         READY   STATUS    RESTARTS   AGE
+cats-dogs-6c878bfd85-sg6bd   0/1     Running   0          1s
+cats-dogs-bcc9dd858-jbtsd    1/1     Running   0          58s
+cats-dogs-bcc9dd858-kqr2r    1/1     Running   0          10s
+cats-dogs-bcc9dd858-n52lk    1/1     Running   0          10s
+cats-dogs-bcc9dd858-pc7bj    1/1     Running   0          58s
+
+PS> kubectl rollout status deployment/cats-dogs -n catsdogs --timeout=180s
+Waiting for deployment "cats-dogs" rollout to finish: 1 out of 4 new replicas have been updated...
+Waiting for deployment "cats-dogs" rollout to finish: 1 out of 4 new replicas have been updated...
+Waiting for deployment "cats-dogs" rollout to finish: 1 out of 4 new replicas have been updated...
+Waiting for deployment "cats-dogs" rollout to finish: 2 out of 4 new replicas have been updated...
+Waiting for deployment "cats-dogs" rollout to finish: 2 out of 4 new replicas have been updated...
+Waiting for deployment "cats-dogs" rollout to finish: 2 out of 4 new replicas have been updated...
+Waiting for deployment "cats-dogs" rollout to finish: 3 out of 4 new replicas have been updated...
+Waiting for deployment "cats-dogs" rollout to finish: 3 out of 4 new replicas have been updated...
+Waiting for deployment "cats-dogs" rollout to finish: 3 out of 4 new replicas have been updated...
+Waiting for deployment "cats-dogs" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "cats-dogs" rollout to finish: 1 old replicas are pending termination...
+deployment "cats-dogs" successfully rolled out
+
+PS> kubectl rollout history deployment/cats-dogs -n catsdogs
+deployment.apps/cats-dogs 
+REVISION  CHANGE-CAUSE
+1         Initial release cats-dogs:v1
+2         Rolling update to cats-dogs:v2

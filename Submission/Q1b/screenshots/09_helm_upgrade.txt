@@ -1,0 +1,51 @@
+# Task 5 - Modify configuration values and upgrade the Helm release
+
+PS> Get-Content helm\values-upgrade.yaml
+# Values changed for the upgrade demo (Q1b task 5)
+replicaCount: 3
+config:
+  appTitle: "Cats vs Dogs (Helm upgraded - revision 2)"
+  themeColor: "#d35400"
+  logLevel: "debug"
+
+PS> helm upgrade cats-dogs-release helm\cats-dogs -n catsdogs-helm -f helm\values-upgrade.yaml --wait --timeout 3m
+Release "cats-dogs-release" has been upgraded. Happy Helming!
+NAME: cats-dogs-release
+LAST DEPLOYED: Mon Dec 14 08:41:22 2026
+NAMESPACE: catsdogs-helm
+STATUS: deployed
+REVISION: 2
+DESCRIPTION: Upgrade complete
+TEST SUITE: None
+NOTES:
+Cats vs Dogs release "cats-dogs-release" (revision 2) deployed.
+Open: http://localhost:30081
+
+PS> kubectl get configmap cats-dogs-release-config -n catsdogs-helm -o jsonpath='{.data}'; ''
+{"APP_TITLE":"Cats vs Dogs (Helm upgraded - revision 2)","LOG_LEVEL":"debug","THEME_COLOR":"#d35400"}
+
+PS> kubectl get pods -n catsdogs-helm
+NAME                                 READY   STATUS        RESTARTS   AGE
+cats-dogs-release-5d48477c5f-gz8rf   1/1     Terminating   0          22s
+cats-dogs-release-5d48477c5f-lzsq5   1/1     Terminating   0          22s
+cats-dogs-release-5d48477c5f-vmqqm   1/1     Terminating   0          7s
+cats-dogs-release-98f9b6cc5-5lhgz    1/1     Running       0          4s
+cats-dogs-release-98f9b6cc5-mmrtv    1/1     Running       0          6s
+cats-dogs-release-98f9b6cc5-n867v    1/1     Running       0          5s
+
+PS> helm list -n catsdogs-helm
+NAME             	NAMESPACE    	REVISION	UPDATED                              	STATUS  	CHART          	APP VERSION
+cats-dogs-release	catsdogs-helm	2       	2026-12-14 08:41:22.6567311 +0530 IST	deployed	cats-dogs-0.1.0	v2         
+
+PS> helm history cats-dogs-release -n catsdogs-helm
+REVISION	UPDATED                 	STATUS    	CHART          	APP VERSION	DESCRIPTION     
+1       	Mon Dec 14 08:41:06 2026	superseded	cats-dogs-0.1.0	v2         	Install complete
+2       	Mon Dec 14 08:41:22 2026	deployed  	cats-dogs-0.1.0	v2         	Upgrade complete
+
+PS> helm get values cats-dogs-release -n catsdogs-helm
+USER-SUPPLIED VALUES:
+config:
+  appTitle: Cats vs Dogs (Helm upgraded - revision 2)
+  logLevel: debug
+  themeColor: '#d35400'
+replicaCount: 3

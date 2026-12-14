@@ -1,0 +1,21 @@
+# Task 1 - Create Deployment with 2 replicas (cats-dogs:v1)
+
+PS> kubectl apply -f k8s\namespace.yaml
+namespace/catsdogs created
+
+PS> kubectl apply -f k8s\deployment.yaml
+deployment.apps/cats-dogs created
+
+PS> kubectl rollout status deployment/cats-dogs -n catsdogs --timeout=120s
+Waiting for deployment "cats-dogs" rollout to finish: 0 of 2 updated replicas are available...
+Waiting for deployment "cats-dogs" rollout to finish: 1 of 2 updated replicas are available...
+deployment "cats-dogs" successfully rolled out
+
+PS> kubectl get deployments -n catsdogs
+NAME        READY   UP-TO-DATE   AVAILABLE   AGE
+cats-dogs   2/2     2            2           7s
+
+PS> kubectl get pods -n catsdogs -o wide
+NAME                        READY   STATUS    RESTARTS   AGE   IP          NODE             NOMINATED NODE   READINESS GATES
+cats-dogs-bcc9dd858-jbtsd   1/1     Running   0          7s    10.1.0.46   docker-desktop   <none>           <none>
+cats-dogs-bcc9dd858-pc7bj   1/1     Running   0          7s    10.1.0.47   docker-desktop   <none>           <none>

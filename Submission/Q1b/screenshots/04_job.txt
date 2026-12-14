@@ -1,0 +1,24 @@
+# Task 1 - Kubernetes Job: one-time warm-up / health-check task
+
+PS> kubectl apply -f k8s\job.yaml
+job.batch/cats-dogs-warmup-job created
+
+PS> kubectl wait --for=condition=complete job/cats-dogs-warmup-job -n catsdogs --timeout=120s
+job.batch/cats-dogs-warmup-job condition met
+
+PS> kubectl get jobs -n catsdogs
+NAME                   STATUS     COMPLETIONS   DURATION   AGE
+cats-dogs-warmup-job   Complete   1/1           10s        11s
+
+PS> kubectl get pods -n catsdogs -l job-name=cats-dogs-warmup-job
+NAME                         READY   STATUS      RESTARTS   AGE
+cats-dogs-warmup-job-cqpvv   0/1     Completed   0          11s
+
+PS> kubectl logs job/cats-dogs-warmup-job -n catsdogs
+Starting one-time warm-up task for Cats vs Dogs
+{"status":"ok","version":"v2","pod":"cats-dogs-886c55dfc-p2m7t"}
+{"status":"ok","version":"v2","pod":"cats-dogs-886c55dfc-5f6vk"}
+{"status":"ok","version":"v2","pod":"cats-dogs-886c55dfc-58b7f"}
+{"status":"ok","version":"v2","pod":"cats-dogs-886c55dfc-58b7f"}
+{"status":"ok","version":"v2","pod":"cats-dogs-886c55dfc-v4lrm"}
+Warm-up complete: application responded to 5 health checks

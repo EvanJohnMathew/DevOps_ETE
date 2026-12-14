@@ -1,0 +1,20 @@
+# Task 5 - Helm chart structure and lint
+
+PS> Get-ChildItem -Recurse helm\cats-dogs | Select-Object -ExpandProperty FullName | % { $_.Replace((Get-Location).Path + '\', '') }
+helm\cats-dogs\templates
+helm\cats-dogs\Chart.yaml
+helm\cats-dogs\values.yaml
+helm\cats-dogs\templates\configmap.yaml
+helm\cats-dogs\templates\deployment.yaml
+helm\cats-dogs\templates\NOTES.txt
+helm\cats-dogs\templates\secret.yaml
+helm\cats-dogs\templates\service.yaml
+
+PS> helm version --short
+v4.3.3+gcd79a89
+
+PS> helm lint helm\cats-dogs
+==> Linting helm\cats-dogs
+[INFO] Chart.yaml: icon is recommended
+
+1 chart(s) linted, 0 chart(s) failed

@@ -1,0 +1,6 @@
+# Values changed for the upgrade demo (Q1b task 5)
+replicaCount: 3
+config:
+  appTitle: "Cats vs Dogs (Helm upgraded - revision 2)"
+  themeColor: "#d35400"
+  logLevel: "debug"

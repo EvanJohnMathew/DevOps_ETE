@@ -1,0 +1,19 @@
+# Task 2 - CronJob: scheduled data-cleanup every 5 minutes
+
+PS> kubectl apply -f k8s\cronjob.yaml
+cronjob.batch/cats-dogs-cleanup-cron created
+
+PS> kubectl get cronjobs -n catsdogs
+NAME                     SCHEDULE      TIMEZONE   SUSPEND   ACTIVE   LAST SCHEDULE   AGE
+cats-dogs-cleanup-cron   */5 * * * *   <none>     False     0        <none>          0s
+
+PS> kubectl create job cleanup-manual-run --from=cronjob/cats-dogs-cleanup-cron -n catsdogs
+job.batch/cleanup-manual-run created
+
+PS> kubectl wait --for=condition=complete job/cleanup-manual-run -n catsdogs --timeout=120s
+job.batch/cleanup-manual-run condition met
+
+PS> kubectl logs job/cleanup-manual-run -n catsdogs
+Mon Dec 14 03:10:54 UTC 2026 - Running scheduled data cleanup for Cats vs Dogs
+Removing stale session/vote records older than 24h ... done
+Cleanup finished

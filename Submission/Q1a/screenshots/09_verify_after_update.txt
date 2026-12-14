@@ -1,0 +1,30 @@
+# Task 6 - Verify deployment status and accessibility after the update
+
+PS> kubectl get deployments -n catsdogs -o wide
+NAME        READY   UP-TO-DATE   AVAILABLE   AGE    CONTAINERS   IMAGES         SELECTOR
+cats-dogs   4/4     4            4           114s   cats-dogs    cats-dogs:v2   app=cats-dogs
+
+PS> kubectl get pods -n catsdogs -o wide
+NAME                         READY   STATUS    RESTARTS   AGE   IP          NODE             NOMINATED NODE   READINESS GATES
+cats-dogs-6c878bfd85-2mcmt   1/1     Running   0          46s   10.1.0.52   docker-desktop   <none>           <none>
+cats-dogs-6c878bfd85-9n2nn   1/1     Running   0          52s   10.1.0.51   docker-desktop   <none>           <none>
+cats-dogs-6c878bfd85-rzh26   1/1     Running   0          39s   10.1.0.53   docker-desktop   <none>           <none>
+cats-dogs-6c878bfd85-sg6bd   1/1     Running   0          58s   10.1.0.50   docker-desktop   <none>           <none>
+
+PS> kubectl get rs -n catsdogs
+NAME                   DESIRED   CURRENT   READY   AGE
+cats-dogs-6c878bfd85   4         4         4       58s
+cats-dogs-bcc9dd858    0         0         0       115s
+
+PS> kubectl describe deployment cats-dogs -n catsdogs | Select-String 'Image:|Replicas:|StrategyType|RollingUpdateStrategy'
+
+Replicas:               4 desired | 4 updated | 4 total | 4 available | 0 unavailable
+StrategyType:           RollingUpdate
+RollingUpdateStrategy:  0 max unavailable, 1 max surge
+    Image:      cats-dogs:v2
+
+PS> 1..4 | % { curl.exe -s http://localhost:30080/health; '' }
+{"status":"ok","version":"v2","pod":"cats-dogs-6c878bfd85-rzh26"}
+{"status":"ok","version":"v2","pod":"cats-dogs-6c878bfd85-sg6bd"}
+{"status":"ok","version":"v2","pod":"cats-dogs-6c878bfd85-sg6bd"}
+{"status":"ok","version":"v2","pod":"cats-dogs-6c878bfd85-rzh26"}

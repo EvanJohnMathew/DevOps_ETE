@@ -1,0 +1,2 @@
+Cats vs Dogs release "{{ .Release.Name }}" (revision {{ .Release.Revision }}) deployed.
+Open: http://localhost:{{ .Values.service.nodePort }}
