@@ -121,6 +121,11 @@ jobs:
         run: |
           kubectl get deployment cats-dogs -n catsdogs -o wide
           kubectl get pods -n catsdogs -l app=cats-dogs
-          $h = curl.exe -s http://localhost:30080/health
-          Write-Output $h
-          if ($h -notmatch "${{ needs.build.outputs.tag }}") { Write-Error "new version not served"; exit 1 }
+          # old pods may still be draining for a few seconds after the rollout: retry for up to 30s
+          for ($i = 1; $i -le 15; $i++) {
+            $h = curl.exe -s http://localhost:30080/health
+            Write-Output "attempt ${i}: $h"
+            if ($h -match "${{ needs.build.outputs.tag }}") { Write-Output "New version is live"; exit 0 }
+            Start-Sleep -Seconds 2
+          }
+          Write-Error "new version not served"; exit 1

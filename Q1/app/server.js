@@ -53,5 +53,11 @@ const server = http.createServer((req, res) => {
 
 if (require.main === module) {
   server.listen(PORT, () => console.log(`Cats vs Dogs ${VERSION} listening on ${PORT}`));
+  // Graceful shutdown: Kubernetes sends SIGTERM when replacing a pod during a rolling update
+  process.on('SIGTERM', () => {
+    console.log('SIGTERM received, shutting down');
+    server.close(() => process.exit(0));
+    server.closeIdleConnections();
+  });
 }
 module.exports = server;
