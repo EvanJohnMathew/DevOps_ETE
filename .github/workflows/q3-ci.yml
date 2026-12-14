@@ -1,0 +1,44 @@
+# Q3 - Basic CI for the Task Board Node.js app (Q3/ folder)
+name: Q3 Task Board CI
+
+on:
+  push:                          # runs automatically on every push (any branch) that changes Q3
+    paths:
+      - "Q3/**"
+      - ".github/workflows/q3-ci.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "Q3/**"
+      - ".github/workflows/q3-ci.yml"
+
+defaults:
+  run:
+    working-directory: Q3
+
+jobs:
+  build:
+    name: Install dependencies and build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: Q3/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Check the application builds
+        run: npm run build
+
+      - name: Run tests
+        run: npm test
+
+      - name: Check the Docker image builds
+        run: docker build -t task-board:ci .
