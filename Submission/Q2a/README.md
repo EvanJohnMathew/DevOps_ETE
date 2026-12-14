@@ -25,7 +25,7 @@
       │
       ▼
 ┌──────────────┐   ┌──────────────┐   ┌────────────────────┐   ┌─────────────────────────┐
-│ 1. Build     │──▶│ 2. Test      │──▶│ 3. Publish         │──▶│ 4. Deploy               │
+│ 1. Build     │──>│ 2. Test      │──>│ 3. Publish         │──>│ 4. Deploy               │
 │ npm install  │   │ npm test     │   │ docker login       │   │ kubectl set image       │
 │ docker build │   │ run container│   │ docker push :vN-sha│   │ kubectl rollout status  │
 │ save artifact│   │ curl /health │   │ docker push :latest│   │ verify /health version  │
