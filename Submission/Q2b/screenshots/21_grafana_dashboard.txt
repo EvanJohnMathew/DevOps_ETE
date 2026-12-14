@@ -1,0 +1,13 @@
+# Step 21: Load Grafana dashboard (ConfigMap picked up by the Grafana sidecar)
+
+PS> kubectl create configmap catsdogs-dashboard -n catsdogs-monitoring --from-file=catsdogs-dashboard.json --dry-run=client -o yaml | kubectl apply -f -
+configmap/catsdogs-dashboard configured
+
+PS> kubectl label configmap catsdogs-dashboard -n catsdogs-monitoring grafana_dashboard=1 --overwrite
+configmap/catsdogs-dashboard not labeled
+
+PS> python 'C:\Users\evanj\Downloads\Devops End Sem\tools\promq.py' wait-url http://localhost:30300/api/dashboards/uid/catsdogs-overview 180
+reachable: http://localhost:30300/api/dashboards/uid/catsdogs-overview
+
+PS> Start-Sleep 60; Get-Date -Format HH:mm:ss
+09:27:13

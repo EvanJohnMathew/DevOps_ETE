@@ -1,0 +1,10 @@
+# Step 26: CatsDogsAppDown goes pending then FIRING
+
+PS> python 'C:\Users\evanj\Downloads\Devops End Sem\tools\promq.py' alerts
+No Cats vs Dogs alerts pending or firing.
+
+PS> python 'C:\Users\evanj\Downloads\Devops End Sem\tools\promq.py' wait-alert CatsDogsAppDown firing 300
+CatsDogsAppDown is firing (09:28:26)
+
+PS> python 'C:\Users\evanj\Downloads\Devops End Sem\tools\promq.py' alerts
+CatsDogsAppDown              state=firing   severity=critical activeAt=2026-12-14T03:57:41.33185938Z value=0e+00

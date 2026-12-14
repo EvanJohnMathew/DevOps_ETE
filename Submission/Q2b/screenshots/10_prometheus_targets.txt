@@ -1,0 +1,13 @@
+# Step 10: Prometheus scrape targets (kube-state-metrics, kubelet/cAdvisor, node-exporter)
+
+PS> python 'C:\Users\evanj\Downloads\Devops End Sem\tools\promq.py' targets
+JOB (exporter)                                 UP/TOTAL
+apiserver                                           1/1
+coredns                                             2/2
+kps-alertmanager                                    2/2
+kps-grafana                                         1/1
+kps-operator                                        1/1
+kps-prometheus                                      2/2
+kube-state-metrics                                  1/1
+kubelet                                             3/3
+node-exporter                                       1/1

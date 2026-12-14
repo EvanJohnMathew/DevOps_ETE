@@ -1,0 +1,4 @@
+# Step 27: Alertmanager received the alert and routed it to ops-team
+
+PS> Start-Sleep 20; python 'C:\Users\evanj\Downloads\Devops End Sem\tools\promq.py' am-alerts
+CatsDogsAppDown              status=active     receivers=['ops-team'] startsAt=2026-12-14T03:58:11.331Z

@@ -1,0 +1,346 @@
+{
+    "uid":  "catsdogs-overview",
+    "title":  "Cats vs Dogs - Application Monitoring",
+    "tags":  [
+                 "catsdogs",
+                 "q2b"
+             ],
+    "timezone":  "browser",
+    "schemaVersion":  39,
+    "refresh":  "10s",
+    "time":  {
+                 "from":  "now-30m",
+                 "to":  "now"
+             },
+    "panels":  [
+                   {
+                       "id":  1,
+                       "type":  "stat",
+                       "title":  "Available replicas",
+                       "gridPos":  {
+                                       "x":  0,
+                                       "y":  0,
+                                       "w":  6,
+                                       "h":  5
+                                   },
+                       "datasource":  {
+                                          "type":  "prometheus",
+                                          "uid":  "prometheus"
+                                      },
+                       "targets":  [
+                                       {
+                                           "refId":  "A",
+                                           "expr":  "sum(kube_deployment_status_replicas_available{namespace=\"catsdogs\",deployment=\"cats-dogs\"}) or vector(0)"
+                                       }
+                                   ],
+                       "fieldConfig":  {
+                                           "defaults":  {
+                                                            "color":  {
+                                                                          "mode":  "thresholds"
+                                                                      },
+                                                            "thresholds":  {
+                                                                               "mode":  "absolute",
+                                                                               "steps":  [
+                                                                                             {
+                                                                                                 "color":  "red",
+                                                                                                 "value":  null
+                                                                                             },
+                                                                                             {
+                                                                                                 "color":  "green",
+                                                                                                 "value":  1
+                                                                                             }
+                                                                                         ]
+                                                                           }
+                                                        }
+                                       },
+                       "options":  {
+                                       "colorMode":  "background",
+                                       "reduceOptions":  {
+                                                             "calcs":  [
+                                                                           "lastNotNull"
+                                                                       ]
+                                                         }
+                                   }
+                   },
+                   {
+                       "id":  2,
+                       "type":  "stat",
+                       "title":  "Desired replicas",
+                       "gridPos":  {
+                                       "x":  6,
+                                       "y":  0,
+                                       "w":  6,
+                                       "h":  5
+                                   },
+                       "datasource":  {
+                                          "type":  "prometheus",
+                                          "uid":  "prometheus"
+                                      },
+                       "targets":  [
+                                       {
+                                           "refId":  "A",
+                                           "expr":  "sum(kube_deployment_spec_replicas{namespace=\"catsdogs\",deployment=\"cats-dogs\"})"
+                                       }
+                                   ],
+                       "options":  {
+                                       "colorMode":  "value",
+                                       "reduceOptions":  {
+                                                             "calcs":  [
+                                                                           "lastNotNull"
+                                                                       ]
+                                                         }
+                                   }
+                   },
+                   {
+                       "id":  3,
+                       "type":  "stat",
+                       "title":  "Firing alerts (Cats vs Dogs)",
+                       "gridPos":  {
+                                       "x":  12,
+                                       "y":  0,
+                                       "w":  6,
+                                       "h":  5
+                                   },
+                       "datasource":  {
+                                          "type":  "prometheus",
+                                          "uid":  "prometheus"
+                                      },
+                       "targets":  [
+                                       {
+                                           "refId":  "A",
+                                           "expr":  "count(ALERTS{alertstate=\"firing\",alertname=~\"CatsDogs.*\"}) or vector(0)"
+                                       }
+                                   ],
+                       "fieldConfig":  {
+                                           "defaults":  {
+                                                            "color":  {
+                                                                          "mode":  "thresholds"
+                                                                      },
+                                                            "thresholds":  {
+                                                                               "mode":  "absolute",
+                                                                               "steps":  [
+                                                                                             {
+                                                                                                 "color":  "green",
+                                                                                                 "value":  null
+                                                                                             },
+                                                                                             {
+                                                                                                 "color":  "red",
+                                                                                                 "value":  1
+                                                                                             }
+                                                                                         ]
+                                                                           }
+                                                        }
+                                       },
+                       "options":  {
+                                       "colorMode":  "background",
+                                       "reduceOptions":  {
+                                                             "calcs":  [
+                                                                           "lastNotNull"
+                                                                       ]
+                                                         }
+                                   }
+                   },
+                   {
+                       "id":  4,
+                       "type":  "stat",
+                       "title":  "Container restarts (total)",
+                       "gridPos":  {
+                                       "x":  18,
+                                       "y":  0,
+                                       "w":  6,
+                                       "h":  5
+                                   },
+                       "datasource":  {
+                                          "type":  "prometheus",
+                                          "uid":  "prometheus"
+                                      },
+                       "targets":  [
+                                       {
+                                           "refId":  "A",
+                                           "expr":  "sum(kube_pod_container_status_restarts_total{namespace=\"catsdogs\",container=\"cats-dogs\"}) or vector(0)"
+                                       }
+                                   ],
+                       "fieldConfig":  {
+                                           "defaults":  {
+                                                            "color":  {
+                                                                          "mode":  "thresholds"
+                                                                      },
+                                                            "thresholds":  {
+                                                                               "mode":  "absolute",
+                                                                               "steps":  [
+                                                                                             {
+                                                                                                 "color":  "green",
+                                                                                                 "value":  null
+                                                                                             },
+                                                                                             {
+                                                                                                 "color":  "orange",
+                                                                                                 "value":  1
+                                                                                             }
+                                                                                         ]
+                                                                           }
+                                                        }
+                                       },
+                       "options":  {
+                                       "colorMode":  "value",
+                                       "reduceOptions":  {
+                                                             "calcs":  [
+                                                                           "lastNotNull"
+                                                                       ]
+                                                         }
+                                   }
+                   },
+                   {
+                       "id":  5,
+                       "type":  "timeseries",
+                       "title":  "Pod availability (available vs desired replicas)",
+                       "gridPos":  {
+                                       "x":  0,
+                                       "y":  5,
+                                       "w":  12,
+                                       "h":  9
+                                   },
+                       "datasource":  {
+                                          "type":  "prometheus",
+                                          "uid":  "prometheus"
+                                      },
+                       "targets":  [
+                                       {
+                                           "refId":  "A",
+                                           "legendFormat":  "available",
+                                           "expr":  "sum(kube_deployment_status_replicas_available{namespace=\"catsdogs\",deployment=\"cats-dogs\"})"
+                                       },
+                                       {
+                                           "refId":  "B",
+                                           "legendFormat":  "desired",
+                                           "expr":  "sum(kube_deployment_spec_replicas{namespace=\"catsdogs\",deployment=\"cats-dogs\"})"
+                                       }
+                                   ],
+                       "fieldConfig":  {
+                                           "defaults":  {
+                                                            "min":  0,
+                                                            "decimals":  0,
+                                                            "custom":  {
+                                                                           "lineWidth":  2
+                                                                       }
+                                                        }
+                                       }
+                   },
+                   {
+                       "id":  6,
+                       "type":  "timeseries",
+                       "title":  "CPU usage per pod (cores, limit = 0.25)",
+                       "gridPos":  {
+                                       "x":  12,
+                                       "y":  5,
+                                       "w":  12,
+                                       "h":  9
+                                   },
+                       "datasource":  {
+                                          "type":  "prometheus",
+                                          "uid":  "prometheus"
+                                      },
+                       "targets":  [
+                                       {
+                                           "refId":  "A",
+                                           "legendFormat":  "{{pod}}",
+                                           "expr":  "sum by (pod) (rate(container_cpu_usage_seconds_total{namespace=\"catsdogs\",pod=~\"cats-dogs-[a-z0-9]+-[a-z0-9]+\"}[1m]))"
+                                       },
+                                       {
+                                           "refId":  "B",
+                                           "legendFormat":  "alert threshold (80% of limit)",
+                                           "expr":  "max(kube_pod_container_resource_limits{namespace=\"catsdogs\",container=\"cats-dogs\",resource=\"cpu\"}) * 0.8"
+                                       }
+                                   ],
+                       "fieldConfig":  {
+                                           "defaults":  {
+                                                            "unit":  "short",
+                                                            "min":  0
+                                                        },
+                                           "overrides":  [
+                                                             {
+                                                                 "matcher":  {
+                                                                                 "id":  "byName",
+                                                                                 "options":  "alert threshold (80% of limit)"
+                                                                             },
+                                                                 "properties":  [
+                                                                                    {
+                                                                                        "id":  "color",
+                                                                                        "value":  {
+                                                                                                      "mode":  "fixed",
+                                                                                                      "fixedColor":  "red"
+                                                                                                  }
+                                                                                    },
+                                                                                    {
+                                                                                        "id":  "custom.lineStyle",
+                                                                                        "value":  {
+                                                                                                      "fill":  "dash",
+                                                                                                      "dash":  [
+                                                                                                                   10,
+                                                                                                                   10
+                                                                                                               ]
+                                                                                                  }
+                                                                                    }
+                                                                                ]
+                                                             }
+                                                         ]
+                                       }
+                   },
+                   {
+                       "id":  7,
+                       "type":  "timeseries",
+                       "title":  "Memory usage per pod (working set, limit = 128Mi)",
+                       "gridPos":  {
+                                       "x":  0,
+                                       "y":  14,
+                                       "w":  12,
+                                       "h":  9
+                                   },
+                       "datasource":  {
+                                          "type":  "prometheus",
+                                          "uid":  "prometheus"
+                                      },
+                       "targets":  [
+                                       {
+                                           "refId":  "A",
+                                           "legendFormat":  "{{pod}}",
+                                           "expr":  "sum by (pod) (container_memory_working_set_bytes{namespace=\"catsdogs\",pod=~\"cats-dogs-[a-z0-9]+-[a-z0-9]+\"})"
+                                       }
+                                   ],
+                       "fieldConfig":  {
+                                           "defaults":  {
+                                                            "unit":  "bytes",
+                                                            "min":  0
+                                                        }
+                                       }
+                   },
+                   {
+                       "id":  8,
+                       "type":  "timeseries",
+                       "title":  "CPU throttling per pod (% of time capped at the CPU limit)",
+                       "gridPos":  {
+                                       "x":  12,
+                                       "y":  14,
+                                       "w":  12,
+                                       "h":  9
+                                   },
+                       "datasource":  {
+                                          "type":  "prometheus",
+                                          "uid":  "prometheus"
+                                      },
+                       "targets":  [
+                                       {
+                                           "refId":  "A",
+                                           "legendFormat":  "{{pod}}",
+                                           "expr":  "sum by (pod) (rate(container_cpu_cfs_throttled_periods_total{namespace=\"catsdogs\",pod=~\"cats-dogs-[a-z0-9]+-[a-z0-9]+\"}[1m])) / sum by (pod) (rate(container_cpu_cfs_periods_total{namespace=\"catsdogs\",pod=~\"cats-dogs-[a-z0-9]+-[a-z0-9]+\"}[1m]))"
+                                       }
+                                   ],
+                       "fieldConfig":  {
+                                           "defaults":  {
+                                                            "unit":  "percentunit",
+                                                            "min":  0,
+                                                            "max":  1
+                                                        }
+                                       }
+                   }
+               ]
+}

@@ -1,0 +1,41 @@
+# Step 44: Spike over - CPU back to normal, alerts resolved
+
+PS> kubectl wait --for=condition=complete job/traffic-spike -n catsdogs --timeout=300s
+job.batch/traffic-spike condition met
+
+PS> kubectl logs job/traffic-spike -n catsdogs --tail=3
+Found 4 pods, using pod/traffic-spike-5xnxm
+requests ok=454087 errors=0
+requests ok=480240 errors=0
+requests ok=510141 errors=0
+
+PS> python 'C:\Users\evanj\Downloads\Devops End Sem\tools\promq.py' wait-alert CatsDogsHighCPU cleared 300
+CatsDogsHighCPU is cleared (09:34:17)
+
+PS> Start-Sleep 45; python 'C:\Users\evanj\Downloads\Devops End Sem\tools\promq.py' usage
+POD                                        CPU(m)  % of 250m   MEM(Mi)  % of 128Mi
+cats-dogs-5cb6578dcc-k2jvt                      0         0%      16.1         13%
+cats-dogs-5cb6578dcc-qf4cx                      0         0%      17.7         14%
+cats-dogs-5cb6578dcc-sglp6                      0         0%      14.5         11%
+cats-dogs-5cb6578dcc-ztdls                      0         0%      17.3         14%
+
+PS> python 'C:\Users\evanj\Downloads\Devops End Sem\tools\promq.py' alerts
+No Cats vs Dogs alerts pending or firing.
+
+PS> kubectl logs deployment/ops-webhook -n catsdogs-monitoring
+ops-team webhook receiver listening on :8080
+[2026-12-14T03:49:56.331Z] NOTIFICATION to ops-team: FIRING CatsDogsAppDown severity=critical - Cats vs Dogs application is DOWN (startsAt=2026-12-14T03:49:41.331Z)
+[2026-12-14T03:51:26.328Z] NOTIFICATION to ops-team: RESOLVED CatsDogsAppDown severity=critical - Cats vs Dogs application is DOWN (startsAt=2026-12-14T03:49:41.331Z)
+[2026-12-14T03:58:26.298Z] NOTIFICATION to ops-team: FIRING CatsDogsAppDown severity=critical - Cats vs Dogs application is DOWN (startsAt=2026-12-14T03:58:11.331Z)
+[2026-12-14T03:59:56.303Z] NOTIFICATION to ops-team: RESOLVED CatsDogsAppDown severity=critical - Cats vs Dogs application is DOWN (startsAt=2026-12-14T03:58:11.331Z)
+[2026-12-14T04:02:45.237Z] NOTIFICATION to ops-team: FIRING CatsDogsHighCPU severity=warning - High CPU on cats-dogs-5cb6578dcc-k2jvt (startsAt=2026-12-14T04:02:30.248Z)
+[2026-12-14T04:02:45.238Z] NOTIFICATION to ops-team: FIRING CatsDogsHighCPU severity=warning - High CPU on cats-dogs-5cb6578dcc-qf4cx (startsAt=2026-12-14T04:02:30.248Z)
+[2026-12-14T04:02:45.238Z] NOTIFICATION to ops-team: FIRING CatsDogsHighCPU severity=warning - High CPU on cats-dogs-5cb6578dcc-ztdls (startsAt=2026-12-14T04:02:30.248Z)
+[2026-12-14T04:03:15.235Z] NOTIFICATION to ops-team: FIRING CatsDogsHighCPU severity=warning - High CPU on cats-dogs-5cb6578dcc-k2jvt (startsAt=2026-12-14T04:02:30.248Z)
+[2026-12-14T04:03:15.236Z] NOTIFICATION to ops-team: FIRING CatsDogsHighCPU severity=warning - High CPU on cats-dogs-5cb6578dcc-qf4cx (startsAt=2026-12-14T04:02:30.248Z)
+[2026-12-14T04:03:15.236Z] NOTIFICATION to ops-team: FIRING CatsDogsHighCPU severity=warning - High CPU on cats-dogs-5cb6578dcc-sglp6 (startsAt=2026-12-14T04:02:30.248Z)
+[2026-12-14T04:03:15.236Z] NOTIFICATION to ops-team: FIRING CatsDogsHighCPU severity=warning - High CPU on cats-dogs-5cb6578dcc-ztdls (startsAt=2026-12-14T04:02:30.248Z)
+[2026-12-14T04:04:15.232Z] NOTIFICATION to ops-team: RESOLVED CatsDogsHighCPU severity=warning - High CPU on cats-dogs-5cb6578dcc-k2jvt (startsAt=2026-12-14T04:02:30.248Z)
+[2026-12-14T04:04:15.232Z] NOTIFICATION to ops-team: RESOLVED CatsDogsHighCPU severity=warning - High CPU on cats-dogs-5cb6578dcc-qf4cx (startsAt=2026-12-14T04:02:30.248Z)
+[2026-12-14T04:04:15.233Z] NOTIFICATION to ops-team: RESOLVED CatsDogsHighCPU severity=warning - High CPU on cats-dogs-5cb6578dcc-sglp6 (startsAt=2026-12-14T04:02:30.248Z)
+[2026-12-14T04:04:15.233Z] NOTIFICATION to ops-team: RESOLVED CatsDogsHighCPU severity=warning - High CPU on cats-dogs-5cb6578dcc-ztdls (startsAt=2026-12-14T04:02:30.248Z)

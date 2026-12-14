@@ -1,0 +1,3 @@
+cpu_alert_fired=True
+screenshots=46
+run_finished=2026-12-14T09:35:10

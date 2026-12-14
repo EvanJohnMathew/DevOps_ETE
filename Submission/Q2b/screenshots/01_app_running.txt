@@ -1,0 +1,25 @@
+# Step 1: Cats vs Dogs app running on Kubernetes (from Q1a)
+
+PS> kubectl get deployment,pods,svc -n catsdogs -o wide
+NAME                        READY   UP-TO-DATE   AVAILABLE   AGE   CONTAINERS   IMAGES                                SELECTOR
+deployment.apps/cats-dogs   4/4     4            4           46m   cats-dogs    evanjohnmathew/cats-dogs:v5-413f2c9   app=cats-dogs
+
+NAME                                        READY   STATUS        RESTARTS   AGE     IP           NODE             NOMINATED NODE   READINESS GATES
+pod/cats-dogs-5cb6578dcc-cqzhn              1/1     Running       0          3m15s   10.1.0.99    docker-desktop   <none>           <none>
+pod/cats-dogs-5cb6578dcc-jk7n9              1/1     Running       0          3m15s   10.1.0.98    docker-desktop   <none>           <none>
+pod/cats-dogs-5cb6578dcc-m45s8              1/1     Running       0          3m15s   10.1.0.100   docker-desktop   <none>           <none>
+pod/cats-dogs-5cb6578dcc-v2mxc              1/1     Running       0          3m15s   10.1.0.101   docker-desktop   <none>           <none>
+pod/cats-dogs-cleanup-cron-29953660-z6qhb   0/1     Completed     0          13m     10.1.0.83    docker-desktop   <none>           <none>
+pod/cats-dogs-cleanup-cron-29953665-2dq27   0/1     Completed     0          8m51s   10.1.0.94    docker-desktop   <none>           <none>
+pod/cats-dogs-cleanup-cron-29953670-rp9wm   0/1     Completed     0          3m51s   10.1.0.97    docker-desktop   <none>           <none>
+pod/cats-dogs-warmup-job-cqpvv              0/1     Completed     0          43m     10.1.0.58    docker-desktop   <none>           <none>
+pod/traffic-spike-csqkq                     1/1     Terminating   0          104s    10.1.0.103   docker-desktop   <none>           <none>
+pod/traffic-spike-dlxr9                     1/1     Terminating   0          104s    10.1.0.104   docker-desktop   <none>           <none>
+pod/traffic-spike-h5vmc                     1/1     Terminating   0          104s    10.1.0.102   docker-desktop   <none>           <none>
+pod/traffic-spike-nvn42                     1/1     Terminating   0          104s    10.1.0.105   docker-desktop   <none>           <none>
+
+NAME                    TYPE       CLUSTER-IP      EXTERNAL-IP   PORT(S)        AGE   SELECTOR
+service/cats-dogs-svc   NodePort   10.110.97.109   <none>        80:30080/TCP   46m   app=cats-dogs
+
+PS> (Invoke-WebRequest http://localhost:30080/health -UseBasicParsing).Content
+{"status":"ok","version":"v5-413f2c9","pod":"cats-dogs-5cb6578dcc-m45s8"}

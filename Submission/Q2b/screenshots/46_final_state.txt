@@ -1,0 +1,47 @@
+# Step 46: Final state of the app and monitoring stack
+
+PS> kubectl get deployment,pods,svc -n catsdogs
+NAME                        READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/cats-dogs   4/4     4            4           58m
+
+NAME                                        READY   STATUS      RESTARTS   AGE
+pod/cats-dogs-5cb6578dcc-k2jvt              1/1     Running     0          6m14s
+pod/cats-dogs-5cb6578dcc-qf4cx              1/1     Running     0          6m14s
+pod/cats-dogs-5cb6578dcc-sglp6              1/1     Running     0          6m14s
+pod/cats-dogs-5cb6578dcc-ztdls              1/1     Running     0          6m14s
+pod/cats-dogs-cleanup-cron-29953675-x9pf6   0/1     Completed   0          10m
+pod/cats-dogs-cleanup-cron-29953680-7nvkn   0/1     Completed   0          5m9s
+pod/cats-dogs-cleanup-cron-29953685-hsh4j   0/1     Completed   0          9s
+pod/cats-dogs-warmup-job-cqpvv              0/1     Completed   0          54m
+pod/traffic-spike-5xnxm                     0/1     Completed   0          4m33s
+pod/traffic-spike-cwzfm                     0/1     Completed   0          4m33s
+pod/traffic-spike-mnpjb                     0/1     Completed   0          4m33s
+pod/traffic-spike-zvtzm                     0/1     Completed   0          4m33s
+
+NAME                    TYPE       CLUSTER-IP      EXTERNAL-IP   PORT(S)        AGE
+service/cats-dogs-svc   NodePort   10.110.97.109   <none>        80:30080/TCP   57m
+
+PS> kubectl get pods,svc -n catsdogs-monitoring
+NAME                                          READY   STATUS    RESTARTS   AGE
+pod/alertmanager-kps-alertmanager-0           2/2     Running   0          20m
+pod/kps-grafana-8488dd7fc6-nnt4j              3/3     Running   0          10m
+pod/kps-kube-state-metrics-756d6999b6-6lc55   1/1     Running   0          20m
+pod/kps-operator-5f979b8b44-pg9zx             1/1     Running   0          20m
+pod/kps-prometheus-node-exporter-xg6h5        1/1     Running   0          20m
+pod/ops-webhook-5d7d89578f-f9jhb              1/1     Running   0          18m
+pod/prometheus-kps-prometheus-0               2/2     Running   0          20m
+
+NAME                                   TYPE        CLUSTER-IP       EXTERNAL-IP   PORT(S)                         AGE
+service/alertmanager-operated          ClusterIP   None             <none>        9093/TCP,9094/TCP,9094/UDP      20m
+service/kps-alertmanager               NodePort    10.103.103.26    <none>        9093:30093/TCP,8080:32302/TCP   20m
+service/kps-grafana                    NodePort    10.110.224.3     <none>        80:30300/TCP                    20m
+service/kps-kube-state-metrics         ClusterIP   10.101.249.219   <none>        8080/TCP                        20m
+service/kps-operator                   ClusterIP   10.104.193.84    <none>        443/TCP                         20m
+service/kps-prometheus                 NodePort    10.107.247.188   <none>        9090:30090/TCP,8080:30857/TCP   20m
+service/kps-prometheus-node-exporter   ClusterIP   10.96.25.159     <none>        9100/TCP                        20m
+service/ops-webhook                    ClusterIP   10.98.88.28      <none>        8080/TCP                        18m
+service/prometheus-operated            ClusterIP   None             <none>        9090/TCP                        20m
+
+PS> helm list -n catsdogs-monitoring
+NAME	NAMESPACE          	REVISION	UPDATED                              	STATUS  	CHART                       	APP VERSION
+kps 	catsdogs-monitoring	2       	2026-12-14 09:24:04.6625228 +0530 IST	deployed	kube-prometheus-stack-96.2.1	v0.95.2    

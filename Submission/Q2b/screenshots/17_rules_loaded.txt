@@ -1,0 +1,14 @@
+# Step 17: Alert rules loaded in Prometheus (inactive = app healthy)
+
+PS> python 'C:\Users\evanj\Downloads\Devops End Sem\tools\promq.py' rules
+catsdogs.availability    CatsDogsAppDown              state=inactive  health=ok
+                         expr: kube_deployment_status_replicas_available{deployment="cats-dogs",namespace="catsdogs"} == 0 or absent(kube_deployment_status_replicas_available{deployment="cats-dogs",namespace="catsdogs"})
+catsdogs.availability    CatsDogsReplicasDegraded     state=inactive  health=ok
+                         expr: kube_deployment_status_replicas_available{deployment="cats-dogs",namespace="catsdogs"} < kube_deployment_spec_replicas{deployment="cats-dogs",namespace="catsdogs"}
+catsdogs.resources       CatsDogsHighCPU              state=inactive  health=ok
+                         expr: sum by (pod) (rate(container_cpu_usage_seconds_total{container="cats-dogs",namespace="catsdogs"}[1m])) / sum by (pod) (kube_pod_container_resource_limits{container="cats-dogs",namespace="catsdogs",resource="cpu"}) > 0.8
+catsdogs.resources       CatsDogsHighMemory           state=inactive  health=ok
+                         expr: sum by (pod) (container_memory_working_set_bytes{container="cats-dogs",namespace="catsdogs"}) / sum by (pod) (kube_pod_container_resource_limits{container="cats-dogs",namespace="catsdogs",resource="memory"}) > 0.8
+
+PS> python 'C:\Users\evanj\Downloads\Devops End Sem\tools\promq.py' alerts
+No Cats vs Dogs alerts pending or firing.

@@ -1,0 +1,33 @@
+# Step 39: Wait for the CPU threshold alert (CatsDogsHighCPU)
+
+PS> python 'C:\Users\evanj\Downloads\Devops End Sem\tools\promq.py' wait-alert CatsDogsHighCPU firing 150
+CatsDogsHighCPU is firing (09:32:50)
+
+PS> python 'C:\Users\evanj\Downloads\Devops End Sem\tools\promq.py' usage
+POD                                        CPU(m)  % of 250m   MEM(Mi)  % of 128Mi
+cats-dogs-5cb6578dcc-k2jvt                    250       100%      16.1         13%
+cats-dogs-5cb6578dcc-qf4cx                    250       100%      17.9         14%
+cats-dogs-5cb6578dcc-sglp6                    250       100%      15.0         12%
+cats-dogs-5cb6578dcc-ztdls                    250       100%      18.1         14%
+
+PS> python 'C:\Users\evanj\Downloads\Devops End Sem\tools\promq.py' alerts
+CatsDogsHighCPU              state=firing   severity=warning activeAt=2026-12-14T04:01:30.248244404Z value=9.992327681640741e-01
+CatsDogsHighCPU              state=firing   severity=warning activeAt=2026-12-14T04:01:30.248244404Z value=1.0007358585858586e+00
+CatsDogsHighCPU              state=firing   severity=warning activeAt=2026-12-14T04:01:30.248244404Z value=1.0005180722891567e+00
+CatsDogsHighCPU              state=firing   severity=warning activeAt=2026-12-14T04:01:30.248244404Z value=1.00016578068401e+00
+
+PS> Start-Sleep 20; python 'C:\Users\evanj\Downloads\Devops End Sem\tools\promq.py' am-alerts
+CatsDogsHighCPU              status=active     receivers=['ops-team'] startsAt=2026-12-14T04:02:30.248Z
+CatsDogsHighCPU              status=active     receivers=['ops-team'] startsAt=2026-12-14T04:02:30.248Z
+CatsDogsHighCPU              status=active     receivers=['ops-team'] startsAt=2026-12-14T04:02:30.248Z
+CatsDogsHighCPU              status=active     receivers=['ops-team'] startsAt=2026-12-14T04:02:30.248Z
+
+PS> kubectl logs deployment/ops-webhook -n catsdogs-monitoring --tail=10
+ops-team webhook receiver listening on :8080
+[2026-12-14T03:49:56.331Z] NOTIFICATION to ops-team: FIRING CatsDogsAppDown severity=critical - Cats vs Dogs application is DOWN (startsAt=2026-12-14T03:49:41.331Z)
+[2026-12-14T03:51:26.328Z] NOTIFICATION to ops-team: RESOLVED CatsDogsAppDown severity=critical - Cats vs Dogs application is DOWN (startsAt=2026-12-14T03:49:41.331Z)
+[2026-12-14T03:58:26.298Z] NOTIFICATION to ops-team: FIRING CatsDogsAppDown severity=critical - Cats vs Dogs application is DOWN (startsAt=2026-12-14T03:58:11.331Z)
+[2026-12-14T03:59:56.303Z] NOTIFICATION to ops-team: RESOLVED CatsDogsAppDown severity=critical - Cats vs Dogs application is DOWN (startsAt=2026-12-14T03:58:11.331Z)
+[2026-12-14T04:02:45.237Z] NOTIFICATION to ops-team: FIRING CatsDogsHighCPU severity=warning - High CPU on cats-dogs-5cb6578dcc-k2jvt (startsAt=2026-12-14T04:02:30.248Z)
+[2026-12-14T04:02:45.238Z] NOTIFICATION to ops-team: FIRING CatsDogsHighCPU severity=warning - High CPU on cats-dogs-5cb6578dcc-qf4cx (startsAt=2026-12-14T04:02:30.248Z)
+[2026-12-14T04:02:45.238Z] NOTIFICATION to ops-team: FIRING CatsDogsHighCPU severity=warning - High CPU on cats-dogs-5cb6578dcc-ztdls (startsAt=2026-12-14T04:02:30.248Z)

@@ -1,0 +1,40 @@
+# Step 8: Monitoring components and exporters running
+
+PS> kubectl get pods,svc -n catsdogs-monitoring
+NAME                                          READY   STATUS    RESTARTS   AGE
+pod/alertmanager-kps-alertmanager-0           2/2     Running   0          9m59s
+pod/kps-grafana-8488dd7fc6-nnt4j              3/3     Running   0          22s
+pod/kps-kube-state-metrics-756d6999b6-6lc55   1/1     Running   0          10m
+pod/kps-operator-5f979b8b44-pg9zx             1/1     Running   0          10m
+pod/kps-prometheus-node-exporter-xg6h5        1/1     Running   0          10m
+pod/ops-webhook-5d7d89578f-f9jhb              1/1     Running   0          8m
+pod/prometheus-kps-prometheus-0               2/2     Running   0          9m59s
+
+NAME                                   TYPE        CLUSTER-IP       EXTERNAL-IP   PORT(S)                         AGE
+service/alertmanager-operated          ClusterIP   None             <none>        9093/TCP,9094/TCP,9094/UDP      9m59s
+service/kps-alertmanager               NodePort    10.103.103.26    <none>        9093:30093/TCP,8080:32302/TCP   10m
+service/kps-grafana                    NodePort    10.110.224.3     <none>        80:30300/TCP                    10m
+service/kps-kube-state-metrics         ClusterIP   10.101.249.219   <none>        8080/TCP                        10m
+service/kps-operator                   ClusterIP   10.104.193.84    <none>        443/TCP                         10m
+service/kps-prometheus                 NodePort    10.107.247.188   <none>        9090:30090/TCP,8080:30857/TCP   10m
+service/kps-prometheus-node-exporter   ClusterIP   10.96.25.159     <none>        9100/TCP                        10m
+service/ops-webhook                    ClusterIP   10.98.88.28      <none>        8080/TCP                        8m
+service/prometheus-operated            ClusterIP   None             <none>        9090/TCP                        9m59s
+
+PS> kubectl get prometheus,alertmanager,servicemonitors -n catsdogs-monitoring
+NAME                                              VERSION              DESIRED   READY   RECONCILED   AVAILABLE   AGE
+prometheus.monitoring.coreos.com/kps-prometheus   v3.17.0-distroless   1         1       True         True        10m
+
+NAME                                                  VERSION              REPLICAS   READY   RECONCILED   AVAILABLE   AGE
+alertmanager.monitoring.coreos.com/kps-alertmanager   v0.35.1-distroless   1          1       True         True        10m
+
+NAME                                                                AGE
+servicemonitor.monitoring.coreos.com/kps-alertmanager               10m
+servicemonitor.monitoring.coreos.com/kps-apiserver                  10m
+servicemonitor.monitoring.coreos.com/kps-coredns                    10m
+servicemonitor.monitoring.coreos.com/kps-grafana                    10m
+servicemonitor.monitoring.coreos.com/kps-kube-state-metrics         10m
+servicemonitor.monitoring.coreos.com/kps-kubelet                    10m
+servicemonitor.monitoring.coreos.com/kps-operator                   10m
+servicemonitor.monitoring.coreos.com/kps-prometheus                 10m
+servicemonitor.monitoring.coreos.com/kps-prometheus-node-exporter   10m

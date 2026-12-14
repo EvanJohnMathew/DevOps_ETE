@@ -1,0 +1,7 @@
+# Step 30: Notification delivered to the ops-team webhook
+
+PS> kubectl logs deployment/ops-webhook -n catsdogs-monitoring
+ops-team webhook receiver listening on :8080
+[2026-12-14T03:49:56.331Z] NOTIFICATION to ops-team: FIRING CatsDogsAppDown severity=critical - Cats vs Dogs application is DOWN (startsAt=2026-12-14T03:49:41.331Z)
+[2026-12-14T03:51:26.328Z] NOTIFICATION to ops-team: RESOLVED CatsDogsAppDown severity=critical - Cats vs Dogs application is DOWN (startsAt=2026-12-14T03:49:41.331Z)
+[2026-12-14T03:58:26.298Z] NOTIFICATION to ops-team: FIRING CatsDogsAppDown severity=critical - Cats vs Dogs application is DOWN (startsAt=2026-12-14T03:58:11.331Z)

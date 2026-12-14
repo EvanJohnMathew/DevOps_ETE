@@ -1,0 +1,19 @@
+# Step 16: Apply alert rules and the ops-team notification receiver
+
+PS> kubectl apply -f catsdogs-alert-rules.yaml
+prometheusrule.monitoring.coreos.com/catsdogs-alerts configured
+
+PS> kubectl apply -f ops-webhook.yaml
+configmap/ops-webhook-script unchanged
+deployment.apps/ops-webhook unchanged
+service/ops-webhook unchanged
+
+PS> kubectl rollout status deployment/ops-webhook -n catsdogs-monitoring --timeout=120s
+deployment "ops-webhook" successfully rolled out
+
+PS> kubectl get prometheusrules -n catsdogs-monitoring catsdogs-alerts
+NAME              AGE
+catsdogs-alerts   8m43s
+
+PS> Start-Sleep 45; Get-Date -Format HH:mm:ss
+09:26:07

@@ -1,0 +1,65 @@
+# Q2b task 2: alert rules for the Cats vs Dogs application (namespace catsdogs, deployment cats-dogs).
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: catsdogs-alerts
+  namespace: catsdogs-monitoring
+  labels:
+    release: kps
+spec:
+  groups:
+    - name: catsdogs.availability
+      rules:
+        - alert: CatsDogsAppDown
+          # No ready pods at all, or the Deployment has disappeared
+          expr: |
+            kube_deployment_status_replicas_available{namespace="catsdogs",deployment="cats-dogs"} == 0
+            or absent(kube_deployment_status_replicas_available{namespace="catsdogs",deployment="cats-dogs"})
+          for: 30s
+          labels:
+            severity: critical
+            team: ops
+          annotations:
+            summary: "Cats vs Dogs application is DOWN"
+            description: "No available replicas of deployment cats-dogs in namespace catsdogs for more than 30s."
+
+        - alert: CatsDogsReplicasDegraded
+          expr: |
+            kube_deployment_status_replicas_available{namespace="catsdogs",deployment="cats-dogs"}
+              < kube_deployment_spec_replicas{namespace="catsdogs",deployment="cats-dogs"}
+          for: 1m
+          labels:
+            severity: warning
+            team: ops
+          annotations:
+            summary: "Cats vs Dogs is running with fewer replicas than desired"
+            description: "{{ $value }} replicas available, fewer than the desired count, for more than 1m."
+
+    - name: catsdogs.resources
+      rules:
+        - alert: CatsDogsHighCPU
+          # CPU used as a fraction of the container CPU limit (250m). Docker Desktop's cAdvisor reports pod-level series only (no container label), so select app pods by name
+          expr: |
+            sum by (pod) (rate(container_cpu_usage_seconds_total{namespace="catsdogs",pod=~"cats-dogs-[a-z0-9]+-[a-z0-9]+"}[1m]))
+              / sum by (pod) (kube_pod_container_resource_limits{namespace="catsdogs",container="cats-dogs",resource="cpu"})
+              > 0.8
+          for: 1m
+          labels:
+            severity: warning
+            team: ops
+          annotations:
+            summary: "High CPU on {{ $labels.pod }}"
+            description: "Pod {{ $labels.pod }} is using {{ $value | humanizePercentage }} of its CPU limit (threshold 80%)."
+
+        - alert: CatsDogsHighMemory
+          expr: |
+            sum by (pod) (container_memory_working_set_bytes{namespace="catsdogs",pod=~"cats-dogs-[a-z0-9]+-[a-z0-9]+"})
+              / sum by (pod) (kube_pod_container_resource_limits{namespace="catsdogs",container="cats-dogs",resource="memory"})
+              > 0.8
+          for: 1m
+          labels:
+            severity: warning
+            team: ops
+          annotations:
+            summary: "High memory on {{ $labels.pod }}"
+            description: "Pod {{ $labels.pod }} is using {{ $value | humanizePercentage }} of its memory limit (threshold 80%)."

@@ -1,0 +1,20 @@
+# Step 24: FAILURE - scale the app to 0 replicas (simulated outage)
+
+PS> Get-Date -Format HH:mm:ss
+09:27:18
+
+PS> kubectl scale deployment cats-dogs -n catsdogs --replicas=0
+deployment.apps/cats-dogs scaled
+
+PS> Start-Sleep 10; kubectl get deployment,pods -n catsdogs
+NAME                        READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/cats-dogs   0/0     0            0           50m
+
+NAME                                        READY   STATUS      RESTARTS   AGE
+pod/cats-dogs-cleanup-cron-29953665-2dq27   0/1     Completed   0          12m
+pod/cats-dogs-cleanup-cron-29953670-rp9wm   0/1     Completed   0          7m28s
+pod/cats-dogs-cleanup-cron-29953675-x9pf6   0/1     Completed   0          2m28s
+pod/cats-dogs-warmup-job-cqpvv              0/1     Completed   0          46m
+
+PS> try { (Invoke-WebRequest http://localhost:30080/health -UseBasicParsing -TimeoutSec 5).StatusCode } catch { 'App unreachable: ' + $_.Exception.Message }
+App unreachable: The underlying connection was closed: The connection was closed unexpectedly.

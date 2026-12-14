@@ -1,0 +1,14 @@
+# Step 38: CPU and memory per pod under load
+
+PS> Start-Sleep 60; python 'C:\Users\evanj\Downloads\Devops End Sem\tools\promq.py' usage
+POD                                        CPU(m)  % of 250m   MEM(Mi)  % of 128Mi
+cats-dogs-5cb6578dcc-k2jvt                    188        75%      15.0         12%
+cats-dogs-5cb6578dcc-qf4cx                    250       100%      16.2         13%
+cats-dogs-5cb6578dcc-sglp6                    250       100%      14.9         12%
+cats-dogs-5cb6578dcc-ztdls                    250       100%      15.9         12%
+
+PS> python 'C:\Users\evanj\Downloads\Devops End Sem\tools\promq.py' alerts
+CatsDogsHighCPU              state=pending  severity=warning activeAt=2026-12-14T04:01:30.248244404Z value=8.801810695914949e-01
+CatsDogsHighCPU              state=pending  severity=warning activeAt=2026-12-14T04:01:30.248244404Z value=8.80470533503372e-01
+CatsDogsHighCPU              state=pending  severity=warning activeAt=2026-12-14T04:01:30.248244404Z value=8.802429782040929e-01
+CatsDogsHighCPU              state=pending  severity=warning activeAt=2026-12-14T04:01:30.248244404Z value=8.742658246246114e-01

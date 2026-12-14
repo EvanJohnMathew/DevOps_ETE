@@ -1,0 +1,32 @@
+# Step 37: RESOURCE ISSUE - start a 3 minute traffic spike
+
+PS> Get-Date -Format HH:mm:ss
+09:30:36
+
+PS> kubectl delete job traffic-spike -n catsdogs --ignore-not-found
+
+
+PS> kubectl apply -f load-generator.yaml
+job.batch/traffic-spike created
+
+PS> Start-Sleep 20; kubectl get jobs,pods -n catsdogs
+NAME                                        STATUS     COMPLETIONS   DURATION   AGE
+job.batch/cats-dogs-cleanup-cron-29953670   Complete   1/1           3s         10m
+job.batch/cats-dogs-cleanup-cron-29953675   Complete   1/1           4s         5m57s
+job.batch/cats-dogs-cleanup-cron-29953680   Complete   1/1           4s         57s
+job.batch/cats-dogs-warmup-job              Complete   1/1           10s        50m
+job.batch/traffic-spike                     Running    0/4           21s        21s
+
+NAME                                        READY   STATUS      RESTARTS   AGE
+pod/cats-dogs-5cb6578dcc-k2jvt              1/1     Running     0          2m2s
+pod/cats-dogs-5cb6578dcc-qf4cx              1/1     Running     0          2m2s
+pod/cats-dogs-5cb6578dcc-sglp6              1/1     Running     0          2m2s
+pod/cats-dogs-5cb6578dcc-ztdls              1/1     Running     0          2m2s
+pod/cats-dogs-cleanup-cron-29953670-rp9wm   0/1     Completed   0          10m
+pod/cats-dogs-cleanup-cron-29953675-x9pf6   0/1     Completed   0          5m57s
+pod/cats-dogs-cleanup-cron-29953680-7nvkn   0/1     Completed   0          57s
+pod/cats-dogs-warmup-job-cqpvv              0/1     Completed   0          50m
+pod/traffic-spike-5xnxm                     1/1     Running     0          21s
+pod/traffic-spike-cwzfm                     1/1     Running     0          21s
+pod/traffic-spike-mnpjb                     1/1     Running     0          21s
+pod/traffic-spike-zvtzm                     1/1     Running     0          21s

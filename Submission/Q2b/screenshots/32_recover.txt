@@ -1,0 +1,31 @@
+# Step 32: RECOVERY - restore replicas
+
+PS> Get-Date -Format HH:mm:ss
+09:28:55
+
+PS> kubectl scale deployment cats-dogs -n catsdogs --replicas=4
+deployment.apps/cats-dogs scaled
+
+PS> kubectl rollout status deployment/cats-dogs -n catsdogs --timeout=180s
+Waiting for deployment "cats-dogs" rollout to finish: 0 of 4 updated replicas are available...
+Waiting for deployment "cats-dogs" rollout to finish: 1 of 4 updated replicas are available...
+Waiting for deployment "cats-dogs" rollout to finish: 2 of 4 updated replicas are available...
+Waiting for deployment "cats-dogs" rollout to finish: 3 of 4 updated replicas are available...
+deployment "cats-dogs" successfully rolled out
+
+PS> kubectl get deployment,pods -n catsdogs
+NAME                        READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/cats-dogs   4/4     4            4           51m
+
+NAME                                        READY   STATUS      RESTARTS   AGE
+pod/cats-dogs-5cb6578dcc-k2jvt              1/1     Running     0          8s
+pod/cats-dogs-5cb6578dcc-qf4cx              1/1     Running     0          8s
+pod/cats-dogs-5cb6578dcc-sglp6              1/1     Running     0          8s
+pod/cats-dogs-5cb6578dcc-ztdls              1/1     Running     0          8s
+pod/cats-dogs-cleanup-cron-29953665-2dq27   0/1     Completed   0          14m
+pod/cats-dogs-cleanup-cron-29953670-rp9wm   0/1     Completed   0          9m3s
+pod/cats-dogs-cleanup-cron-29953675-x9pf6   0/1     Completed   0          4m3s
+pod/cats-dogs-warmup-job-cqpvv              0/1     Completed   0          48m
+
+PS> (Invoke-WebRequest http://localhost:30080/health -UseBasicParsing).Content
+{"status":"ok","version":"v5-413f2c9","pod":"cats-dogs-5cb6578dcc-ztdls"}

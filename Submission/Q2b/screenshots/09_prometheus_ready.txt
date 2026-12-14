@@ -1,0 +1,7 @@
+# Step 9: Wait for Prometheus to be ready and complete first scrapes
+
+PS> python 'C:\Users\evanj\Downloads\Devops End Sem\tools\promq.py' wait-url http://localhost:30090/-/ready 300
+reachable: http://localhost:30090/-/ready
+
+PS> Start-Sleep 30; Get-Date -Format HH:mm:ss
+09:25:10

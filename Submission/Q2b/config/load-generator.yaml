@@ -1,0 +1,40 @@
+# Q2b task 4 (resource scenario): simulate a traffic spike against the Cats vs Dogs Service
+# for 3 minutes, to push pod CPU past the 80%-of-limit alert threshold.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: traffic-spike
+  namespace: catsdogs
+spec:
+  parallelism: 4
+  completions: 4
+  backoffLimit: 0
+  ttlSecondsAfterFinished: 600
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: load
+          image: node:22-alpine
+          imagePullPolicy: IfNotPresent
+          resources:
+            limits: { cpu: 500m, memory: 128Mi }
+          command:
+            - node
+            - -e
+            - |
+              const http = require('http');
+              const agent = new http.Agent({ keepAlive: true, maxSockets: 50 });
+              const end = Date.now() + 180000;
+              let ok = 0, err = 0;
+              function hit() {
+                if (Date.now() > end) return;
+                http.get({ host: 'cats-dogs-svc.catsdogs.svc.cluster.local', path: '/', agent }, r => {
+                  r.resume(); r.on('end', () => { ok++; hit(); });
+                }).on('error', () => { err++; setTimeout(hit, 50); });
+              }
+              for (let i = 0; i < 50; i++) hit();
+              const t = setInterval(() => {
+                console.log(`requests ok=${ok} errors=${err}`);
+                if (Date.now() > end) { clearInterval(t); process.exit(0); }
+              }, 10000);

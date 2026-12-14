@@ -1,0 +1,1838 @@
+global:
+  scrape_interval: 15s
+  scrape_timeout: 10s
+  evaluation_interval: 15s
+  external_labels:
+    prometheus: catsdogs-monitoring/kps-prometheus
+    prometheus_replica: prometheus-kps-prometheus-0
+  metric_name_validation_scheme: utf8
+  scrape_native_histograms: false
+  extra_scrape_metrics: false
+runtime:
+  gogc: 75
+  log_level: info
+alerting:
+  alert_relabel_configs:
+  - separator: ;
+    regex: prometheus_replica
+    replacement: $1
+    action: labeldrop
+  alertmanagers:
+  - follow_redirects: true
+    enable_http2: true
+    scheme: http
+    path_prefix: /
+    timeout: 10s
+    api_version: v2
+    relabel_configs:
+    - source_labels: [__meta_kubernetes_service_name]
+      separator: ;
+      regex: kps-alertmanager
+      replacement: $1
+      action: keep
+    - source_labels: [__meta_kubernetes_endpoint_port_name]
+      separator: ;
+      regex: http-web
+      replacement: $1
+      action: keep
+    kubernetes_sd_configs:
+    - role: endpoints
+      kubeconfig_file: ""
+      follow_redirects: true
+      enable_http2: true
+      namespaces:
+        own_namespace: false
+        names:
+        - catsdogs-monitoring
+rule_files:
+- /etc/prometheus/rules/prometheus-kps-prometheus-rulefiles-0/*.yaml
+- /etc/prometheus/rules/prometheus-kps-prometheus-rulefiles-1/*.yaml
+- /etc/prometheus/rules/prometheus-kps-prometheus-rulefiles-2/*.yaml
+scrape_configs:
+- job_name: serviceMonitor/catsdogs-monitoring/kps-alertmanager/0
+  honor_timestamps: true
+  track_timestamps_staleness: false
+  scrape_interval: 15s
+  scrape_timeout: 10s
+  scrape_protocols:
+  - OpenMetricsText1.0.0
+  - OpenMetricsText0.0.1
+  - PrometheusText1.0.0
+  - PrometheusText0.0.4
+  scrape_native_histograms: false
+  always_scrape_classic_histograms: false
+  convert_classic_histograms_to_nhcb: false
+  metrics_path: /metrics
+  scheme: http
+  enable_compression: true
+  metric_name_validation_scheme: utf8
+  metric_name_escaping_scheme: allow-utf-8
+  extra_scrape_metrics: false
+  follow_redirects: true
+  enable_http2: true
+  relabel_configs:
+  - source_labels: [job]
+    separator: ;
+    target_label: __tmp_prometheus_job_name
+    replacement: $1
+    action: replace
+  - source_labels: [__meta_kubernetes_service_label_app, __meta_kubernetes_service_labelpresent_app]
+    separator: ;
+    regex: (kube-prometheus-stack-alertmanager);true
+    replacement: $1
+    action: keep
+  - source_labels: [__meta_kubernetes_service_label_release, __meta_kubernetes_service_labelpresent_release]
+    separator: ;
+    regex: (kps);true
+    replacement: $1
+    action: keep
+  - source_labels: [__meta_kubernetes_service_label_self_monitor, __meta_kubernetes_service_labelpresent_self_monitor]
+    separator: ;
+    regex: (true);true
+    replacement: $1
+    action: keep
+  - source_labels: [__meta_kubernetes_endpoint_port_name]
+    separator: ;
+    regex: http-web
+    replacement: $1
+    action: keep
+  - source_labels: [__meta_kubernetes_endpoint_address_target_kind, __meta_kubernetes_endpoint_address_target_name]
+    separator: ;
+    regex: Node;(.*)
+    target_label: node
+    replacement: ${1}
+    action: replace
+  - source_labels: [__meta_kubernetes_endpoint_address_target_kind, __meta_kubernetes_endpoint_address_target_name]
+    separator: ;
+    regex: Pod;(.*)
+    target_label: pod
+    replacement: ${1}
+    action: replace
+  - source_labels: [__meta_kubernetes_namespace]
+    separator: ;
+    target_label: namespace
+    replacement: $1
+    action: replace
+  - source_labels: [__meta_kubernetes_service_name]
+    separator: ;
+    target_label: service
+    replacement: $1
+    action: replace
+  - source_labels: [__meta_kubernetes_pod_name]
+    separator: ;
+    target_label: pod
+    replacement: $1
+    action: replace
+  - source_labels: [__meta_kubernetes_pod_container_name]
+    separator: ;
+    target_label: container
+    replacement: $1
+    action: replace
+  - source_labels: [__meta_kubernetes_pod_phase]
+    separator: ;
+    regex: (Failed|Succeeded)
+    replacement: $1
+    action: drop
+  - source_labels: [__meta_kubernetes_service_name]
+    separator: ;
+    target_label: job
+    replacement: ${1}
+    action: replace
+  - separator: ;
+    target_label: endpoint
+    replacement: http-web
+    action: replace
+  - separator: ;
+    target_label: __tmp_current_shard
+    replacement: "0"
+    action: replace
+  - source_labels: [__tmp_current_shard]
+    separator: ;
+    regex: "0"
+    replacement: $1
+    action: keep
+  - source_labels: [__address__, __tmp_hash]
+    separator: ;
+    regex: (.+);
+    target_label: __tmp_hash
+    replacement: $1
+    action: replace
+  - source_labels: [__tmp_hash]
+    separator: ;
+    modulus: 1
+    target_label: __tmp_hash
+    replacement: $1
+    action: hashmod
+  - source_labels: [__tmp_hash, __tmp_disable_sharding]
+    separator: ;
+    regex: 0;|.+;.+
+    replacement: $1
+    action: keep
+  kubernetes_sd_configs:
+  - role: endpoints
+    kubeconfig_file: ""
+    follow_redirects: true
+    enable_http2: true
+    namespaces:
+      own_namespace: false
+      names:
+      - catsdogs-monitoring
+- job_name: serviceMonitor/catsdogs-monitoring/kps-alertmanager/1
+  honor_timestamps: true
+  track_timestamps_staleness: false
+  scrape_interval: 15s
+  scrape_timeout: 10s
+  scrape_protocols:
+  - OpenMetricsText1.0.0
+  - OpenMetricsText0.0.1
+  - PrometheusText1.0.0
+  - PrometheusText0.0.4
+  scrape_native_histograms: false
+  always_scrape_classic_histograms: false
+  convert_classic_histograms_to_nhcb: false
+  metrics_path: /metrics
+  scheme: http
+  enable_compression: true
+  metric_name_validation_scheme: utf8
+  metric_name_escaping_scheme: allow-utf-8
+  extra_scrape_metrics: false
+  follow_redirects: true
+  enable_http2: true
+  relabel_configs:
+  - source_labels: [job]
+    separator: ;
+    target_label: __tmp_prometheus_job_name
+    replacement: $1
+    action: replace
+  - source_labels: [__meta_kubernetes_service_label_app, __meta_kubernetes_service_labelpresent_app]
+    separator: ;
+    regex: (kube-prometheus-stack-alertmanager);true
+    replacement: $1
+    action: keep
+  - source_labels: [__meta_kubernetes_service_label_release, __meta_kubernetes_service_labelpresent_release]
+    separator: ;
+    regex: (kps);true
+    replacement: $1
+    action: keep
+  - source_labels: [__meta_kubernetes_service_label_self_monitor, __meta_kubernetes_service_labelpresent_self_monitor]
+    separator: ;
+    regex: (true);true
+    replacement: $1
+    action: keep
+  - source_labels: [__meta_kubernetes_endpoint_port_name]
+    separator: ;
+    regex: reloader-web
+    replacement: $1
+    action: keep
+  - source_labels: [__meta_kubernetes_endpoint_address_target_kind, __meta_kubernetes_endpoint_address_target_name]
+    separator: ;
+    regex: Node;(.*)
+    target_label: node
+    replacement: ${1}
+    action: replace
+  - source_labels: [__meta_kubernetes_endpoint_address_target_kind, __meta_kubernetes_endpoint_address_target_name]
+    separator: ;
+    regex: Pod;(.*)
+    target_label: pod
+    replacement: ${1}
+    action: replace
+  - source_labels: [__meta_kubernetes_namespace]
+    separator: ;
+    target_label: namespace
+    replacement: $1
+    action: replace
+  - source_labels: [__meta_kubernetes_service_name]
+    separator: ;
+    target_label: service
+    replacement: $1
+    action: replace
+  - source_labels: [__meta_kubernetes_pod_name]
+    separator: ;
+    target_label: pod
+    replacement: $1
+    action: replace
+  - source_labels: [__meta_kubernetes_pod_container_name]
+    separator: ;
+    target_label: container
+    replacement: $1
+    action: replace
+  - source_labels: [__meta_kubernetes_pod_phase]
+    separator: ;
+    regex: (Failed|Succeeded)
+    replacement: $1
+    action: drop
+  - source_labels: [__meta_kubernetes_service_name]
+    separator: ;
+    target_label: job
+    replacement: ${1}
+    action: replace
+  - separator: ;
+    target_label: endpoint
+    replacement: reloader-web
+    action: replace
+  - separator: ;
+    target_label: __tmp_current_shard
+    replacement: "0"
+    action: replace
+  - source_labels: [__tmp_current_shard]
+    separator: ;
+    regex: "0"
+    replacement: $1
+    action: keep
+  - source_labels: [__address__, __tmp_hash]
+    separator: ;
+    regex: (.+);
+    target_label: __tmp_hash
+    replacement: $1
+    action: replace
+  - source_labels: [__tmp_hash]
+    separator: ;
+    modulus: 1
+    target_label: __tmp_hash
+    replacement: $1
+    action: hashmod
+  - source_labels: [__tmp_hash, __tmp_disable_sharding]
+    separator: ;
+    regex: 0;|.+;.+
+    replacement: $1
+    action: keep
+  kubernetes_sd_configs:
+  - role: endpoints
+    kubeconfig_file: ""
+    follow_redirects: true
+    enable_http2: true
+    namespaces:
+      own_namespace: false
+      names:
+      - catsdogs-monitoring
+- job_name: serviceMonitor/catsdogs-monitoring/kps-apiserver/0
+  honor_timestamps: true
+  track_timestamps_staleness: false
+  scrape_interval: 15s
+  scrape_timeout: 10s
+  scrape_protocols:
+  - OpenMetricsText1.0.0
+  - OpenMetricsText0.0.1
+  - PrometheusText1.0.0
+  - PrometheusText0.0.4
+  scrape_native_histograms: false
+  always_scrape_classic_histograms: false
+  convert_classic_histograms_to_nhcb: false
+  metrics_path: /metrics
+  scheme: https
+  enable_compression: true
+  metric_name_validation_scheme: utf8
+  metric_name_escaping_scheme: allow-utf-8
+  extra_scrape_metrics: false
+  authorization:
+    type: Bearer
+    credentials: <secret>
+  tls_config:
+    ca_file: /etc/prometheus/certs/1_catsdogs-monitoring_kube-root-ca.crt_ca.crt
+    server_name: kubernetes
+    insecure_skip_verify: false
+  follow_redirects: true
+  enable_http2: true
+  relabel_configs:
+  - source_labels: [job]
+    separator: ;
+    target_label: __tmp_prometheus_job_name
+    replacement: $1
+    action: replace
+  - source_labels: [__meta_kubernetes_service_label_component, __meta_kubernetes_service_labelpresent_component]
+    separator: ;
+    regex: (apiserver);true
+    replacement: $1
+    action: keep
+  - source_labels: [__meta_kubernetes_service_label_provider, __meta_kubernetes_service_labelpresent_provider]
+    separator: ;
+    regex: (kubernetes);true
+    replacement: $1
+    action: keep
+  - source_labels: [__meta_kubernetes_endpoint_port_name]
+    separator: ;
+    regex: https
+    replacement: $1
+    action: keep
+  - source_labels: [__meta_kubernetes_endpoint_address_target_kind, __meta_kubernetes_endpoint_address_target_name]
+    separator: ;
+    regex: Node;(.*)
+    target_label: node
+    replacement: ${1}
+    action: replace
+  - source_labels: [__meta_kubernetes_endpoint_address_target_kind, __meta_kubernetes_endpoint_address_target_name]
+    separator: ;
+    regex: Pod;(.*)
+    target_label: pod
+    replacement: ${1}
+    action: replace
+  - source_labels: [__meta_kubernetes_namespace]
+    separator: ;
+    target_label: namespace
+    replacement: $1
+    action: replace
+  - source_labels: [__meta_kubernetes_service_name]
+    separator: ;
+    target_label: service
+    replacement: $1
+    action: replace
+  - source_labels: [__meta_kubernetes_pod_name]
+    separator: ;
+    target_label: pod
+    replacement: $1
+    action: replace
+  - source_labels: [__meta_kubernetes_pod_container_name]
+    separator: ;
+    target_label: container
+    replacement: $1
+    action: replace
+  - source_labels: [__meta_kubernetes_pod_phase]
+    separator: ;
+    regex: (Failed|Succeeded)
+    replacement: $1
+    action: drop
+  - source_labels: [__meta_kubernetes_service_name]
+    separator: ;
+    target_label: job
+    replacement: ${1}
+    action: replace
+  - source_labels: [__meta_kubernetes_service_label_component]
+    separator: ;
+    regex: (.+)
+    target_label: job
+    replacement: ${1}
+    action: replace
+  - separator: ;
+    target_label: endpoint
+    replacement: https
+    action: replace
+  - separator: ;
+    target_label: __tmp_current_shard
+    replacement: "0"
+    action: replace
+  - source_labels: [__tmp_current_shard]
+    separator: ;
+    regex: "0"
+    replacement: $1
+    action: keep
+  - source_labels: [__address__, __tmp_hash]
+    separator: ;
+    regex: (.+);
+    target_label: __tmp_hash
+    replacement: $1
+    action: replace
+  - source_labels: [__tmp_hash]
+    separator: ;
+    modulus: 1
+    target_label: __tmp_hash
+    replacement: $1
+    action: hashmod
+  - source_labels: [__tmp_hash, __tmp_disable_sharding]
+    separator: ;
+    regex: 0;|.+;.+
+    replacement: $1
+    action: keep
+  metric_relabel_configs:
+  - source_labels: [__name__, le]
+    separator: ;
+    regex: (etcd_request|apiserver_request_slo|apiserver_request_sli|apiserver_request)_duration_seconds_bucket;(0\.15|0\.2|0\.3|0\.35|0\.4|0\.45|0\.6|0\.7|0\.8|0\.9|1\.25|1\.5|1\.75|2|3|3\.5|4|4\.5|6|7|8|9|15|20|40|45|50)(\.0)?
+    replacement: $1
+    action: drop
+  - source_labels: [__name__, le]
+    separator: ;
+    regex: apiserver_watch_events_dispatch_duration_seconds_bucket;(0\.0005|0\.005|0\.025|0\.05|0\.25|0\.5|2\.5)
+    replacement: $1
+    action: drop
+  kubernetes_sd_configs:
+  - role: endpoints
+    kubeconfig_file: ""
+    follow_redirects: true
+    enable_http2: true
+    namespaces:
+      own_namespace: false
+      names:
+      - default
+- job_name: serviceMonitor/catsdogs-monitoring/kps-coredns/0
+  honor_timestamps: true
+  track_timestamps_staleness: false
+  scrape_interval: 15s
+  scrape_timeout: 10s
+  scrape_protocols:
+  - OpenMetricsText1.0.0
+  - OpenMetricsText0.0.1
+  - PrometheusText1.0.0
+  - PrometheusText0.0.4
+  scrape_native_histograms: false
+  always_scrape_classic_histograms: false
+  convert_classic_histograms_to_nhcb: false
+  metrics_path: /metrics
+  scheme: http
+  enable_compression: true
+  metric_name_validation_scheme: utf8
+  metric_name_escaping_scheme: allow-utf-8
+  extra_scrape_metrics: false
+  authorization:
+    type: Bearer
+    credentials: <secret>
+  follow_redirects: true
+  enable_http2: true
+  relabel_configs:
+  - source_labels: [job]
+    separator: ;
+    target_label: __tmp_prometheus_job_name
+    replacement: $1
+    action: replace
+  - source_labels: [__meta_kubernetes_service_label_app, __meta_kubernetes_service_labelpresent_app]
+    separator: ;
+    regex: (kube-prometheus-stack-coredns);true
+    replacement: $1
+    action: keep
+  - source_labels: [__meta_kubernetes_service_label_release, __meta_kubernetes_service_labelpresent_release]
+    separator: ;
+    regex: (kps);true
+    replacement: $1
+    action: keep
+  - source_labels: [__meta_kubernetes_endpoint_port_name]
+    separator: ;
+    regex: http-metrics
+    replacement: $1
+    action: keep
+  - source_labels: [__meta_kubernetes_endpoint_address_target_kind, __meta_kubernetes_endpoint_address_target_name]
+    separator: ;
+    regex: Node;(.*)
+    target_label: node
+    replacement: ${1}
+    action: replace
+  - source_labels: [__meta_kubernetes_endpoint_address_target_kind, __meta_kubernetes_endpoint_address_target_name]
+    separator: ;
+    regex: Pod;(.*)
+    target_label: pod
+    replacement: ${1}
+    action: replace
+  - source_labels: [__meta_kubernetes_namespace]
+    separator: ;
+    target_label: namespace
+    replacement: $1
+    action: replace
+  - source_labels: [__meta_kubernetes_service_name]
+    separator: ;
+    target_label: service
+    replacement: $1
+    action: replace
+  - source_labels: [__meta_kubernetes_pod_name]
+    separator: ;
+    target_label: pod
+    replacement: $1
+    action: replace
+  - source_labels: [__meta_kubernetes_pod_container_name]
+    separator: ;
+    target_label: container
+    replacement: $1
+    action: replace
+  - source_labels: [__meta_kubernetes_pod_phase]
+    separator: ;
+    regex: (Failed|Succeeded)
+    replacement: $1
+    action: drop
+  - source_labels: [__meta_kubernetes_service_name]
+    separator: ;
+    target_label: job
+    replacement: ${1}
+    action: replace
+  - source_labels: [__meta_kubernetes_service_label_jobLabel]
+    separator: ;
+    regex: (.+)
+    target_label: job
+    replacement: ${1}
+    action: replace
+  - separator: ;
+    target_label: endpoint
+    replacement: http-metrics
+    action: replace
+  - separator: ;
+    target_label: __tmp_current_shard
+    replacement: "0"
+    action: replace
+  - source_labels: [__tmp_current_shard]
+    separator: ;
+    regex: "0"
+    replacement: $1
+    action: keep
+  - source_labels: [__address__, __tmp_hash]
+    separator: ;
+    regex: (.+);
+    target_label: __tmp_hash
+    replacement: $1
+    action: replace
+  - source_labels: [__tmp_hash]
+    separator: ;
+    modulus: 1
+    target_label: __tmp_hash
+    replacement: $1
+    action: hashmod
+  - source_labels: [__tmp_hash, __tmp_disable_sharding]
+    separator: ;
+    regex: 0;|.+;.+
+    replacement: $1
+    action: keep
+  kubernetes_sd_configs:
+  - role: endpoints
+    kubeconfig_file: ""
+    follow_redirects: true
+    enable_http2: true
+    namespaces:
+      own_namespace: false
+      names:
+      - kube-system
+- job_name: serviceMonitor/catsdogs-monitoring/kps-grafana/0
+  honor_labels: true
+  honor_timestamps: true
+  track_timestamps_staleness: false
+  scrape_interval: 15s
+  scrape_timeout: 10s
+  scrape_protocols:
+  - OpenMetricsText1.0.0
+  - OpenMetricsText0.0.1
+  - PrometheusText1.0.0
+  - PrometheusText0.0.4
+  scrape_native_histograms: false
+  always_scrape_classic_histograms: false
+  convert_classic_histograms_to_nhcb: false
+  metrics_path: /metrics
+  scheme: http
+  enable_compression: true
+  metric_name_validation_scheme: utf8
+  metric_name_escaping_scheme: allow-utf-8
+  extra_scrape_metrics: false
+  follow_redirects: true
+  enable_http2: true
+  relabel_configs:
+  - source_labels: [job]
+    separator: ;
+    target_label: __tmp_prometheus_job_name
+    replacement: $1
+    action: replace
+  - source_labels: [__meta_kubernetes_service_label_app_kubernetes_io_instance, __meta_kubernetes_service_labelpresent_app_kubernetes_io_instance]
+    separator: ;
+    regex: (kps);true
+    replacement: $1
+    action: keep
+  - source_labels: [__meta_kubernetes_service_label_app_kubernetes_io_name, __meta_kubernetes_service_labelpresent_app_kubernetes_io_name]
+    separator: ;
+    regex: (grafana);true
+    replacement: $1
+    action: keep
+  - source_labels: [__meta_kubernetes_endpoint_port_name]
+    separator: ;
+    regex: http-web
+    replacement: $1
+    action: keep
+  - source_labels: [__meta_kubernetes_endpoint_address_target_kind, __meta_kubernetes_endpoint_address_target_name]
+    separator: ;
+    regex: Node;(.*)
+    target_label: node
+    replacement: ${1}
+    action: replace
+  - source_labels: [__meta_kubernetes_endpoint_address_target_kind, __meta_kubernetes_endpoint_address_target_name]
+    separator: ;
+    regex: Pod;(.*)
+    target_label: pod
+    replacement: ${1}
+    action: replace
+  - source_labels: [__meta_kubernetes_namespace]
+    separator: ;
+    target_label: namespace
+    replacement: $1
+    action: replace
+  - source_labels: [__meta_kubernetes_service_name]
+    separator: ;
+    target_label: service
+    replacement: $1
+    action: replace
+  - source_labels: [__meta_kubernetes_pod_name]
+    separator: ;
+    target_label: pod
+    replacement: $1
+    action: replace
+  - source_labels: [__meta_kubernetes_pod_container_name]
+    separator: ;
+    target_label: container
+    replacement: $1
+    action: replace
+  - source_labels: [__meta_kubernetes_pod_phase]
+    separator: ;
+    regex: (Failed|Succeeded)
+    replacement: $1
+    action: drop
+  - source_labels: [__meta_kubernetes_service_name]
+    separator: ;
+    target_label: job
+    replacement: ${1}
+    action: replace
+  - source_labels: [__meta_kubernetes_service_label_kps]
+    separator: ;
+    regex: (.+)
+    target_label: job
+    replacement: ${1}
+    action: replace
+  - separator: ;
+    target_label: endpoint
+    replacement: http-web
+    action: replace
+  - separator: ;
+    target_label: __tmp_current_shard
+    replacement: "0"
+    action: replace
+  - source_labels: [__tmp_current_shard]
+    separator: ;
+    regex: "0"
+    replacement: $1
+    action: keep
+  - source_labels: [__address__, __tmp_hash]
+    separator: ;
+    regex: (.+);
+    target_label: __tmp_hash
+    replacement: $1
+    action: replace
+  - source_labels: [__tmp_hash]
+    separator: ;
+    modulus: 1
+    target_label: __tmp_hash
+    replacement: $1
+    action: hashmod
+  - source_labels: [__tmp_hash, __tmp_disable_sharding]
+    separator: ;
+    regex: 0;|.+;.+
+    replacement: $1
+    action: keep
+  kubernetes_sd_configs:
+  - role: endpoints
+    kubeconfig_file: ""
+    follow_redirects: true
+    enable_http2: true
+    namespaces:
+      own_namespace: false
+      names:
+      - catsdogs-monitoring
+- job_name: serviceMonitor/catsdogs-monitoring/kps-kube-state-metrics/0
+  honor_labels: true
+  honor_timestamps: true
+  track_timestamps_staleness: false
+  scrape_interval: 15s
+  scrape_timeout: 10s
+  scrape_protocols:
+  - OpenMetricsText1.0.0
+  - OpenMetricsText0.0.1
+  - PrometheusText1.0.0
+  - PrometheusText0.0.4
+  scrape_native_histograms: false
+  always_scrape_classic_histograms: false
+  convert_classic_histograms_to_nhcb: false
+  metrics_path: /metrics
+  scheme: http
+  enable_compression: true
+  metric_name_validation_scheme: utf8
+  metric_name_escaping_scheme: allow-utf-8
+  extra_scrape_metrics: false
+  follow_redirects: true
+  enable_http2: true
+  relabel_configs:
+  - source_labels: [job]
+    separator: ;
+    target_label: __tmp_prometheus_job_name
+    replacement: $1
+    action: replace
+  - source_labels: [__meta_kubernetes_service_label_app_kubernetes_io_instance, __meta_kubernetes_service_labelpresent_app_kubernetes_io_instance]
+    separator: ;
+    regex: (kps);true
+    replacement: $1
+    action: keep
+  - source_labels: [__meta_kubernetes_service_label_app_kubernetes_io_name, __meta_kubernetes_service_labelpresent_app_kubernetes_io_name]
+    separator: ;
+    regex: (kube-state-metrics);true
+    replacement: $1
+    action: keep
+  - source_labels: [__meta_kubernetes_endpoint_port_name]
+    separator: ;
+    regex: http
+    replacement: $1
+    action: keep
+  - source_labels: [__meta_kubernetes_endpoint_address_target_kind, __meta_kubernetes_endpoint_address_target_name]
+    separator: ;
+    regex: Node;(.*)
+    target_label: node
+    replacement: ${1}
+    action: replace
+  - source_labels: [__meta_kubernetes_endpoint_address_target_kind, __meta_kubernetes_endpoint_address_target_name]
+    separator: ;
+    regex: Pod;(.*)
+    target_label: pod
+    replacement: ${1}
+    action: replace
+  - source_labels: [__meta_kubernetes_namespace]
+    separator: ;
+    target_label: namespace
+    replacement: $1
+    action: replace
+  - source_labels: [__meta_kubernetes_service_name]
+    separator: ;
+    target_label: service
+    replacement: $1
+    action: replace
+  - source_labels: [__meta_kubernetes_pod_name]
+    separator: ;
+    target_label: pod
+    replacement: $1
+    action: replace
+  - source_labels: [__meta_kubernetes_pod_container_name]
+    separator: ;
+    target_label: container
+    replacement: $1
+    action: replace
+  - source_labels: [__meta_kubernetes_pod_phase]
+    separator: ;
+    regex: (Failed|Succeeded)
+    replacement: $1
+    action: drop
+  - source_labels: [__meta_kubernetes_service_name]
+    separator: ;
+    target_label: job
+    replacement: ${1}
+    action: replace
+  - source_labels: [__meta_kubernetes_service_label_app_kubernetes_io_name]
+    separator: ;
+    regex: (.+)
+    target_label: job
+    replacement: ${1}
+    action: replace
+  - separator: ;
+    target_label: endpoint
+    replacement: http
+    action: replace
+  - separator: ;
+    target_label: __tmp_current_shard
+    replacement: "0"
+    action: replace
+  - source_labels: [__tmp_current_shard]
+    separator: ;
+    regex: "0"
+    replacement: $1
+    action: keep
+  - source_labels: [__address__, __tmp_hash]
+    separator: ;
+    regex: (.+);
+    target_label: __tmp_hash
+    replacement: $1
+    action: replace
+  - source_labels: [__tmp_hash]
+    separator: ;
+    modulus: 1
+    target_label: __tmp_hash
+    replacement: $1
+    action: hashmod
+  - source_labels: [__tmp_hash, __tmp_disable_sharding]
+    separator: ;
+    regex: 0;|.+;.+
+    replacement: $1
+    action: keep
+  kubernetes_sd_configs:
+  - role: endpoints
+    kubeconfig_file: ""
+    follow_redirects: true
+    enable_http2: true
+    namespaces:
+      own_namespace: false
+      names:
+      - catsdogs-monitoring
+- job_name: serviceMonitor/catsdogs-monitoring/kps-kubelet/0
+  honor_labels: true
+  honor_timestamps: true
+  track_timestamps_staleness: false
+  scrape_interval: 15s
+  scrape_timeout: 10s
+  scrape_protocols:
+  - OpenMetricsText1.0.0
+  - OpenMetricsText0.0.1
+  - PrometheusText1.0.0
+  - PrometheusText0.0.4
+  scrape_native_histograms: false
+  always_scrape_classic_histograms: false
+  convert_classic_histograms_to_nhcb: false
+  metrics_path: /metrics
+  scheme: https
+  enable_compression: true
+  metric_name_validation_scheme: utf8
+  metric_name_escaping_scheme: allow-utf-8
+  extra_scrape_metrics: false
+  authorization:
+    type: Bearer
+    credentials: <secret>
+  tls_config:
+    ca_file: /etc/prometheus/certs/1_catsdogs-monitoring_kube-root-ca.crt_ca.crt
+    insecure_skip_verify: true
+  follow_redirects: true
+  enable_http2: true
+  relabel_configs:
+  - source_labels: [job]
+    separator: ;
+    target_label: __tmp_prometheus_job_name
+    replacement: $1
+    action: replace
+  - source_labels: [__meta_kubernetes_service_label_app_kubernetes_io_name, __meta_kubernetes_service_labelpresent_app_kubernetes_io_name]
+    separator: ;
+    regex: (kubelet);true
+    replacement: $1
+    action: keep
+  - source_labels: [__meta_kubernetes_service_label_k8s_app, __meta_kubernetes_service_labelpresent_k8s_app]
+    separator: ;
+    regex: (kubelet);true
+    replacement: $1
+    action: keep
+  - source_labels: [__meta_kubernetes_endpoint_port_name]
+    separator: ;
+    regex: https-metrics
+    replacement: $1
+    action: keep
+  - source_labels: [__meta_kubernetes_endpoint_address_target_kind, __meta_kubernetes_endpoint_address_target_name]
+    separator: ;
+    regex: Node;(.*)
+    target_label: node
+    replacement: ${1}
+    action: replace
+  - source_labels: [__meta_kubernetes_endpoint_address_target_kind, __meta_kubernetes_endpoint_address_target_name]
+    separator: ;
+    regex: Pod;(.*)
+    target_label: pod
+    replacement: ${1}
+    action: replace
+  - source_labels: [__meta_kubernetes_namespace]
+    separator: ;
+    target_label: namespace
+    replacement: $1
+    action: replace
+  - source_labels: [__meta_kubernetes_service_name]
+    separator: ;
+    target_label: service
+    replacement: $1
+    action: replace
+  - source_labels: [__meta_kubernetes_pod_name]
+    separator: ;
+    target_label: pod
+    replacement: $1
+    action: replace
+  - source_labels: [__meta_kubernetes_pod_container_name]
+    separator: ;
+    target_label: container
+    replacement: $1
+    action: replace
+  - source_labels: [__meta_kubernetes_pod_phase]
+    separator: ;
+    regex: (Failed|Succeeded)
+    replacement: $1
+    action: drop
+  - source_labels: [__meta_kubernetes_service_name]
+    separator: ;
+    target_label: job
+    replacement: ${1}
+    action: replace
+  - source_labels: [__meta_kubernetes_service_label_k8s_app]
+    separator: ;
+    regex: (.+)
+    target_label: job
+    replacement: ${1}
+    action: replace
+  - separator: ;
+    target_label: endpoint
+    replacement: https-metrics
+    action: replace
+  - source_labels: [__metrics_path__]
+    separator: ;
+    target_label: metrics_path
+    replacement: $1
+    action: replace
+  - separator: ;
+    target_label: __tmp_current_shard
+    replacement: "0"
+    action: replace
+  - source_labels: [__tmp_current_shard]
+    separator: ;
+    regex: "0"
+    replacement: $1
+    action: keep
+  - source_labels: [__address__, __tmp_hash]
+    separator: ;
+    regex: (.+);
+    target_label: __tmp_hash
+    replacement: $1
+    action: replace
+  - source_labels: [__tmp_hash]
+    separator: ;
+    modulus: 1
+    target_label: __tmp_hash
+    replacement: $1
+    action: hashmod
+  - source_labels: [__tmp_hash, __tmp_disable_sharding]
+    separator: ;
+    regex: 0;|.+;.+
+    replacement: $1
+    action: keep
+  metric_relabel_configs:
+  - source_labels: [__name__, le]
+    separator: ;
+    regex: (csi_operations|storage_operation_duration)_seconds_bucket;(0.25|2.5|15|25|120|600)(\.0)?
+    replacement: $1
+    action: drop
+  kubernetes_sd_configs:
+  - role: endpoints
+    kubeconfig_file: ""
+    follow_redirects: true
+    enable_http2: true
+    namespaces:
+      own_namespace: false
+      names:
+      - kube-system
+- job_name: serviceMonitor/catsdogs-monitoring/kps-kubelet/1
+  honor_labels: true
+  honor_timestamps: true
+  track_timestamps_staleness: true
+  scrape_interval: 10s
+  scrape_timeout: 10s
+  scrape_protocols:
+  - OpenMetricsText1.0.0
+  - OpenMetricsText0.0.1
+  - PrometheusText1.0.0
+  - PrometheusText0.0.4
+  scrape_native_histograms: false
+  always_scrape_classic_histograms: false
+  convert_classic_histograms_to_nhcb: false
+  metrics_path: /metrics/cadvisor
+  scheme: https
+  enable_compression: true
+  metric_name_validation_scheme: utf8
+  metric_name_escaping_scheme: allow-utf-8
+  extra_scrape_metrics: false
+  authorization:
+    type: Bearer
+    credentials: <secret>
+  tls_config:
+    ca_file: /etc/prometheus/certs/1_catsdogs-monitoring_kube-root-ca.crt_ca.crt
+    insecure_skip_verify: true
+  follow_redirects: true
+  enable_http2: true
+  relabel_configs:
+  - source_labels: [job]
+    separator: ;
+    target_label: __tmp_prometheus_job_name
+    replacement: $1
+    action: replace
+  - source_labels: [__meta_kubernetes_service_label_app_kubernetes_io_name, __meta_kubernetes_service_labelpresent_app_kubernetes_io_name]
+    separator: ;
+    regex: (kubelet);true
+    replacement: $1
+    action: keep
+  - source_labels: [__meta_kubernetes_service_label_k8s_app, __meta_kubernetes_service_labelpresent_k8s_app]
+    separator: ;
+    regex: (kubelet);true
+    replacement: $1
+    action: keep
+  - source_labels: [__meta_kubernetes_endpoint_port_name]
+    separator: ;
+    regex: https-metrics
+    replacement: $1
+    action: keep
+  - source_labels: [__meta_kubernetes_endpoint_address_target_kind, __meta_kubernetes_endpoint_address_target_name]
+    separator: ;
+    regex: Node;(.*)
+    target_label: node
+    replacement: ${1}
+    action: replace
+  - source_labels: [__meta_kubernetes_endpoint_address_target_kind, __meta_kubernetes_endpoint_address_target_name]
+    separator: ;
+    regex: Pod;(.*)
+    target_label: pod
+    replacement: ${1}
+    action: replace
+  - source_labels: [__meta_kubernetes_namespace]
+    separator: ;
+    target_label: namespace
+    replacement: $1
+    action: replace
+  - source_labels: [__meta_kubernetes_service_name]
+    separator: ;
+    target_label: service
+    replacement: $1
+    action: replace
+  - source_labels: [__meta_kubernetes_pod_name]
+    separator: ;
+    target_label: pod
+    replacement: $1
+    action: replace
+  - source_labels: [__meta_kubernetes_pod_container_name]
+    separator: ;
+    target_label: container
+    replacement: $1
+    action: replace
+  - source_labels: [__meta_kubernetes_pod_phase]
+    separator: ;
+    regex: (Failed|Succeeded)
+    replacement: $1
+    action: drop
+  - source_labels: [__meta_kubernetes_service_name]
+    separator: ;
+    target_label: job
+    replacement: ${1}
+    action: replace
+  - source_labels: [__meta_kubernetes_service_label_k8s_app]
+    separator: ;
+    regex: (.+)
+    target_label: job
+    replacement: ${1}
+    action: replace
+  - separator: ;
+    target_label: endpoint
+    replacement: https-metrics
+    action: replace
+  - source_labels: [__metrics_path__]
+    separator: ;
+    target_label: metrics_path
+    replacement: $1
+    action: replace
+  - separator: ;
+    target_label: __tmp_current_shard
+    replacement: "0"
+    action: replace
+  - source_labels: [__tmp_current_shard]
+    separator: ;
+    regex: "0"
+    replacement: $1
+    action: keep
+  - source_labels: [__address__, __tmp_hash]
+    separator: ;
+    regex: (.+);
+    target_label: __tmp_hash
+    replacement: $1
+    action: replace
+  - source_labels: [__tmp_hash]
+    separator: ;
+    modulus: 1
+    target_label: __tmp_hash
+    replacement: $1
+    action: hashmod
+  - source_labels: [__tmp_hash, __tmp_disable_sharding]
+    separator: ;
+    regex: 0;|.+;.+
+    replacement: $1
+    action: keep
+  metric_relabel_configs:
+  - source_labels: [__name__]
+    separator: ;
+    regex: container_cpu_(cfs_throttled_seconds_total|load_average_10s|system_seconds_total|user_seconds_total)
+    replacement: $1
+    action: drop
+  - source_labels: [__name__]
+    separator: ;
+    regex: container_fs_(io_current|io_time_seconds_total|io_time_weighted_seconds_total|reads_merged_total|sector_reads_total|sector_writes_total|writes_merged_total)
+    replacement: $1
+    action: drop
+  - source_labels: [__name__]
+    separator: ;
+    regex: container_memory_mapped_file
+    replacement: $1
+    action: drop
+  - source_labels: [__name__]
+    separator: ;
+    regex: container_(file_descriptors|tasks_state|threads_max)
+    replacement: $1
+    action: drop
+  - source_labels: [__name__, scope]
+    separator: ;
+    regex: container_memory_failures_total;hierarchy
+    replacement: $1
+    action: drop
+  - source_labels: [__name__, interface]
+    separator: ;
+    regex: container_network_.*;(cali|cilium|cni|lxc|nodelocaldns|tunl).*
+    replacement: $1
+    action: drop
+  - source_labels: [__name__]
+    separator: ;
+    regex: container_spec.*
+    replacement: $1
+    action: drop
+  - source_labels: [id, pod]
+    separator: ;
+    regex: .+;
+    replacement: $1
+    action: drop
+  kubernetes_sd_configs:
+  - role: endpoints
+    kubeconfig_file: ""
+    follow_redirects: true
+    enable_http2: true
+    namespaces:
+      own_namespace: false
+      names:
+      - kube-system
+- job_name: serviceMonitor/catsdogs-monitoring/kps-kubelet/2
+  honor_labels: true
+  honor_timestamps: true
+  track_timestamps_staleness: false
+  scrape_interval: 15s
+  scrape_timeout: 10s
+  scrape_protocols:
+  - OpenMetricsText1.0.0
+  - OpenMetricsText0.0.1
+  - PrometheusText1.0.0
+  - PrometheusText0.0.4
+  scrape_native_histograms: false
+  always_scrape_classic_histograms: false
+  convert_classic_histograms_to_nhcb: false
+  metrics_path: /metrics/probes
+  scheme: https
+  enable_compression: true
+  metric_name_validation_scheme: utf8
+  metric_name_escaping_scheme: allow-utf-8
+  extra_scrape_metrics: false
+  authorization:
+    type: Bearer
+    credentials: <secret>
+  tls_config:
+    ca_file: /etc/prometheus/certs/1_catsdogs-monitoring_kube-root-ca.crt_ca.crt
+    insecure_skip_verify: true
+  follow_redirects: true
+  enable_http2: true
+  relabel_configs:
+  - source_labels: [job]
+    separator: ;
+    target_label: __tmp_prometheus_job_name
+    replacement: $1
+    action: replace
+  - source_labels: [__meta_kubernetes_service_label_app_kubernetes_io_name, __meta_kubernetes_service_labelpresent_app_kubernetes_io_name]
+    separator: ;
+    regex: (kubelet);true
+    replacement: $1
+    action: keep
+  - source_labels: [__meta_kubernetes_service_label_k8s_app, __meta_kubernetes_service_labelpresent_k8s_app]
+    separator: ;
+    regex: (kubelet);true
+    replacement: $1
+    action: keep
+  - source_labels: [__meta_kubernetes_endpoint_port_name]
+    separator: ;
+    regex: https-metrics
+    replacement: $1
+    action: keep
+  - source_labels: [__meta_kubernetes_endpoint_address_target_kind, __meta_kubernetes_endpoint_address_target_name]
+    separator: ;
+    regex: Node;(.*)
+    target_label: node
+    replacement: ${1}
+    action: replace
+  - source_labels: [__meta_kubernetes_endpoint_address_target_kind, __meta_kubernetes_endpoint_address_target_name]
+    separator: ;
+    regex: Pod;(.*)
+    target_label: pod
+    replacement: ${1}
+    action: replace
+  - source_labels: [__meta_kubernetes_namespace]
+    separator: ;
+    target_label: namespace
+    replacement: $1
+    action: replace
+  - source_labels: [__meta_kubernetes_service_name]
+    separator: ;
+    target_label: service
+    replacement: $1
+    action: replace
+  - source_labels: [__meta_kubernetes_pod_name]
+    separator: ;
+    target_label: pod
+    replacement: $1
+    action: replace
+  - source_labels: [__meta_kubernetes_pod_container_name]
+    separator: ;
+    target_label: container
+    replacement: $1
+    action: replace
+  - source_labels: [__meta_kubernetes_pod_phase]
+    separator: ;
+    regex: (Failed|Succeeded)
+    replacement: $1
+    action: drop
+  - source_labels: [__meta_kubernetes_service_name]
+    separator: ;
+    target_label: job
+    replacement: ${1}
+    action: replace
+  - source_labels: [__meta_kubernetes_service_label_k8s_app]
+    separator: ;
+    regex: (.+)
+    target_label: job
+    replacement: ${1}
+    action: replace
+  - separator: ;
+    target_label: endpoint
+    replacement: https-metrics
+    action: replace
+  - source_labels: [__metrics_path__]
+    separator: ;
+    target_label: metrics_path
+    replacement: $1
+    action: replace
+  - separator: ;
+    target_label: __tmp_current_shard
+    replacement: "0"
+    action: replace
+  - source_labels: [__tmp_current_shard]
+    separator: ;
+    regex: "0"
+    replacement: $1
+    action: keep
+  - source_labels: [__address__, __tmp_hash]
+    separator: ;
+    regex: (.+);
+    target_label: __tmp_hash
+    replacement: $1
+    action: replace
+  - source_labels: [__tmp_hash]
+    separator: ;
+    modulus: 1
+    target_label: __tmp_hash
+    replacement: $1
+    action: hashmod
+  - source_labels: [__tmp_hash, __tmp_disable_sharding]
+    separator: ;
+    regex: 0;|.+;.+
+    replacement: $1
+    action: keep
+  kubernetes_sd_configs:
+  - role: endpoints
+    kubeconfig_file: ""
+    follow_redirects: true
+    enable_http2: true
+    namespaces:
+      own_namespace: false
+      names:
+      - kube-system
+- job_name: serviceMonitor/catsdogs-monitoring/kps-operator/0
+  honor_labels: true
+  honor_timestamps: true
+  track_timestamps_staleness: false
+  scrape_interval: 15s
+  scrape_timeout: 10s
+  scrape_protocols:
+  - OpenMetricsText1.0.0
+  - OpenMetricsText0.0.1
+  - PrometheusText1.0.0
+  - PrometheusText0.0.4
+  scrape_native_histograms: false
+  always_scrape_classic_histograms: false
+  convert_classic_histograms_to_nhcb: false
+  metrics_path: /metrics
+  scheme: https
+  enable_compression: true
+  metric_name_validation_scheme: utf8
+  metric_name_escaping_scheme: allow-utf-8
+  extra_scrape_metrics: false
+  tls_config:
+    ca_file: /etc/prometheus/certs/0_catsdogs-monitoring_kps-admission_ca.crt
+    server_name: kps-operator
+    insecure_skip_verify: false
+  follow_redirects: true
+  enable_http2: true
+  relabel_configs:
+  - source_labels: [job]
+    separator: ;
+    target_label: __tmp_prometheus_job_name
+    replacement: $1
+    action: replace
+  - source_labels: [__meta_kubernetes_service_label_app, __meta_kubernetes_service_labelpresent_app]
+    separator: ;
+    regex: (kube-prometheus-stack-operator);true
+    replacement: $1
+    action: keep
+  - source_labels: [__meta_kubernetes_service_label_release, __meta_kubernetes_service_labelpresent_release]
+    separator: ;
+    regex: (kps);true
+    replacement: $1
+    action: keep
+  - source_labels: [__meta_kubernetes_endpoint_port_name]
+    separator: ;
+    regex: https
+    replacement: $1
+    action: keep
+  - source_labels: [__meta_kubernetes_endpoint_address_target_kind, __meta_kubernetes_endpoint_address_target_name]
+    separator: ;
+    regex: Node;(.*)
+    target_label: node
+    replacement: ${1}
+    action: replace
+  - source_labels: [__meta_kubernetes_endpoint_address_target_kind, __meta_kubernetes_endpoint_address_target_name]
+    separator: ;
+    regex: Pod;(.*)
+    target_label: pod
+    replacement: ${1}
+    action: replace
+  - source_labels: [__meta_kubernetes_namespace]
+    separator: ;
+    target_label: namespace
+    replacement: $1
+    action: replace
+  - source_labels: [__meta_kubernetes_service_name]
+    separator: ;
+    target_label: service
+    replacement: $1
+    action: replace
+  - source_labels: [__meta_kubernetes_pod_name]
+    separator: ;
+    target_label: pod
+    replacement: $1
+    action: replace
+  - source_labels: [__meta_kubernetes_pod_container_name]
+    separator: ;
+    target_label: container
+    replacement: $1
+    action: replace
+  - source_labels: [__meta_kubernetes_pod_phase]
+    separator: ;
+    regex: (Failed|Succeeded)
+    replacement: $1
+    action: drop
+  - source_labels: [__meta_kubernetes_service_name]
+    separator: ;
+    target_label: job
+    replacement: ${1}
+    action: replace
+  - separator: ;
+    target_label: endpoint
+    replacement: https
+    action: replace
+  - separator: ;
+    target_label: __tmp_current_shard
+    replacement: "0"
+    action: replace
+  - source_labels: [__tmp_current_shard]
+    separator: ;
+    regex: "0"
+    replacement: $1
+    action: keep
+  - source_labels: [__address__, __tmp_hash]
+    separator: ;
+    regex: (.+);
+    target_label: __tmp_hash
+    replacement: $1
+    action: replace
+  - source_labels: [__tmp_hash]
+    separator: ;
+    modulus: 1
+    target_label: __tmp_hash
+    replacement: $1
+    action: hashmod
+  - source_labels: [__tmp_hash, __tmp_disable_sharding]
+    separator: ;
+    regex: 0;|.+;.+
+    replacement: $1
+    action: keep
+  kubernetes_sd_configs:
+  - role: endpoints
+    kubeconfig_file: ""
+    follow_redirects: true
+    enable_http2: true
+    namespaces:
+      own_namespace: false
+      names:
+      - catsdogs-monitoring
+- job_name: serviceMonitor/catsdogs-monitoring/kps-prometheus/0
+  honor_timestamps: true
+  track_timestamps_staleness: false
+  scrape_interval: 15s
+  scrape_timeout: 10s
+  scrape_protocols:
+  - OpenMetricsText1.0.0
+  - OpenMetricsText0.0.1
+  - PrometheusText1.0.0
+  - PrometheusText0.0.4
+  scrape_native_histograms: false
+  always_scrape_classic_histograms: false
+  convert_classic_histograms_to_nhcb: false
+  metrics_path: /metrics
+  scheme: http
+  enable_compression: true
+  metric_name_validation_scheme: utf8
+  metric_name_escaping_scheme: allow-utf-8
+  extra_scrape_metrics: false
+  follow_redirects: true
+  enable_http2: true
+  relabel_configs:
+  - source_labels: [job]
+    separator: ;
+    target_label: __tmp_prometheus_job_name
+    replacement: $1
+    action: replace
+  - source_labels: [__meta_kubernetes_service_label_app, __meta_kubernetes_service_labelpresent_app]
+    separator: ;
+    regex: (kube-prometheus-stack-prometheus);true
+    replacement: $1
+    action: keep
+  - source_labels: [__meta_kubernetes_service_label_release, __meta_kubernetes_service_labelpresent_release]
+    separator: ;
+    regex: (kps);true
+    replacement: $1
+    action: keep
+  - source_labels: [__meta_kubernetes_service_label_self_monitor, __meta_kubernetes_service_labelpresent_self_monitor]
+    separator: ;
+    regex: (true);true
+    replacement: $1
+    action: keep
+  - source_labels: [__meta_kubernetes_endpoint_port_name]
+    separator: ;
+    regex: http-web
+    replacement: $1
+    action: keep
+  - source_labels: [__meta_kubernetes_endpoint_address_target_kind, __meta_kubernetes_endpoint_address_target_name]
+    separator: ;
+    regex: Node;(.*)
+    target_label: node
+    replacement: ${1}
+    action: replace
+  - source_labels: [__meta_kubernetes_endpoint_address_target_kind, __meta_kubernetes_endpoint_address_target_name]
+    separator: ;
+    regex: Pod;(.*)
+    target_label: pod
+    replacement: ${1}
+    action: replace
+  - source_labels: [__meta_kubernetes_namespace]
+    separator: ;
+    target_label: namespace
+    replacement: $1
+    action: replace
+  - source_labels: [__meta_kubernetes_service_name]
+    separator: ;
+    target_label: service
+    replacement: $1
+    action: replace
+  - source_labels: [__meta_kubernetes_pod_name]
+    separator: ;
+    target_label: pod
+    replacement: $1
+    action: replace
+  - source_labels: [__meta_kubernetes_pod_container_name]
+    separator: ;
+    target_label: container
+    replacement: $1
+    action: replace
+  - source_labels: [__meta_kubernetes_pod_phase]
+    separator: ;
+    regex: (Failed|Succeeded)
+    replacement: $1
+    action: drop
+  - source_labels: [__meta_kubernetes_service_name]
+    separator: ;
+    target_label: job
+    replacement: ${1}
+    action: replace
+  - separator: ;
+    target_label: endpoint
+    replacement: http-web
+    action: replace
+  - separator: ;
+    target_label: __tmp_current_shard
+    replacement: "0"
+    action: replace
+  - source_labels: [__tmp_current_shard]
+    separator: ;
+    regex: "0"
+    replacement: $1
+    action: keep
+  - source_labels: [__address__, __tmp_hash]
+    separator: ;
+    regex: (.+);
+    target_label: __tmp_hash
+    replacement: $1
+    action: replace
+  - source_labels: [__tmp_hash]
+    separator: ;
+    modulus: 1
+    target_label: __tmp_hash
+    replacement: $1
+    action: hashmod
+  - source_labels: [__tmp_hash, __tmp_disable_sharding]
+    separator: ;
+    regex: 0;|.+;.+
+    replacement: $1
+    action: keep
+  kubernetes_sd_configs:
+  - role: endpoints
+    kubeconfig_file: ""
+    follow_redirects: true
+    enable_http2: true
+    namespaces:
+      own_namespace: false
+      names:
+      - catsdogs-monitoring
+- job_name: serviceMonitor/catsdogs-monitoring/kps-prometheus/1
+  honor_timestamps: true
+  track_timestamps_staleness: false
+  scrape_interval: 15s
+  scrape_timeout: 10s
+  scrape_protocols:
+  - OpenMetricsText1.0.0
+  - OpenMetricsText0.0.1
+  - PrometheusText1.0.0
+  - PrometheusText0.0.4
+  scrape_native_histograms: false
+  always_scrape_classic_histograms: false
+  convert_classic_histograms_to_nhcb: false
+  metrics_path: /metrics
+  scheme: http
+  enable_compression: true
+  metric_name_validation_scheme: utf8
+  metric_name_escaping_scheme: allow-utf-8
+  extra_scrape_metrics: false
+  follow_redirects: true
+  enable_http2: true
+  relabel_configs:
+  - source_labels: [job]
+    separator: ;
+    target_label: __tmp_prometheus_job_name
+    replacement: $1
+    action: replace
+  - source_labels: [__meta_kubernetes_service_label_app, __meta_kubernetes_service_labelpresent_app]
+    separator: ;
+    regex: (kube-prometheus-stack-prometheus);true
+    replacement: $1
+    action: keep
+  - source_labels: [__meta_kubernetes_service_label_release, __meta_kubernetes_service_labelpresent_release]
+    separator: ;
+    regex: (kps);true
+    replacement: $1
+    action: keep
+  - source_labels: [__meta_kubernetes_service_label_self_monitor, __meta_kubernetes_service_labelpresent_self_monitor]
+    separator: ;
+    regex: (true);true
+    replacement: $1
+    action: keep
+  - source_labels: [__meta_kubernetes_endpoint_port_name]
+    separator: ;
+    regex: reloader-web
+    replacement: $1
+    action: keep
+  - source_labels: [__meta_kubernetes_endpoint_address_target_kind, __meta_kubernetes_endpoint_address_target_name]
+    separator: ;
+    regex: Node;(.*)
+    target_label: node
+    replacement: ${1}
+    action: replace
+  - source_labels: [__meta_kubernetes_endpoint_address_target_kind, __meta_kubernetes_endpoint_address_target_name]
+    separator: ;
+    regex: Pod;(.*)
+    target_label: pod
+    replacement: ${1}
+    action: replace
+  - source_labels: [__meta_kubernetes_namespace]
+    separator: ;
+    target_label: namespace
+    replacement: $1
+    action: replace
+  - source_labels: [__meta_kubernetes_service_name]
+    separator: ;
+    target_label: service
+    replacement: $1
+    action: replace
+  - source_labels: [__meta_kubernetes_pod_name]
+    separator: ;
+    target_label: pod
+    replacement: $1
+    action: replace
+  - source_labels: [__meta_kubernetes_pod_container_name]
+    separator: ;
+    target_label: container
+    replacement: $1
+    action: replace
+  - source_labels: [__meta_kubernetes_pod_phase]
+    separator: ;
+    regex: (Failed|Succeeded)
+    replacement: $1
+    action: drop
+  - source_labels: [__meta_kubernetes_service_name]
+    separator: ;
+    target_label: job
+    replacement: ${1}
+    action: replace
+  - separator: ;
+    target_label: endpoint
+    replacement: reloader-web
+    action: replace
+  - separator: ;
+    target_label: __tmp_current_shard
+    replacement: "0"
+    action: replace
+  - source_labels: [__tmp_current_shard]
+    separator: ;
+    regex: "0"
+    replacement: $1
+    action: keep
+  - source_labels: [__address__, __tmp_hash]
+    separator: ;
+    regex: (.+);
+    target_label: __tmp_hash
+    replacement: $1
+    action: replace
+  - source_labels: [__tmp_hash]
+    separator: ;
+    modulus: 1
+    target_label: __tmp_hash
+    replacement: $1
+    action: hashmod
+  - source_labels: [__tmp_hash, __tmp_disable_sharding]
+    separator: ;
+    regex: 0;|.+;.+
+    replacement: $1
+    action: keep
+  kubernetes_sd_configs:
+  - role: endpoints
+    kubeconfig_file: ""
+    follow_redirects: true
+    enable_http2: true
+    namespaces:
+      own_namespace: false
+      names:
+      - catsdogs-monitoring
+- job_name: serviceMonitor/catsdogs-monitoring/kps-prometheus-node-exporter/0
+  honor_timestamps: true
+  track_timestamps_staleness: false
+  scrape_interval: 15s
+  scrape_timeout: 10s
+  scrape_protocols:
+  - OpenMetricsText1.0.0
+  - OpenMetricsText0.0.1
+  - PrometheusText1.0.0
+  - PrometheusText0.0.4
+  scrape_native_histograms: false
+  always_scrape_classic_histograms: false
+  convert_classic_histograms_to_nhcb: false
+  metrics_path: /metrics
+  scheme: http
+  enable_compression: true
+  metric_name_validation_scheme: utf8
+  metric_name_escaping_scheme: allow-utf-8
+  extra_scrape_metrics: false
+  follow_redirects: true
+  enable_http2: true
+  relabel_configs:
+  - source_labels: [job]
+    separator: ;
+    target_label: __tmp_prometheus_job_name
+    replacement: $1
+    action: replace
+  - source_labels: [__meta_kubernetes_service_label_app_kubernetes_io_instance, __meta_kubernetes_service_labelpresent_app_kubernetes_io_instance]
+    separator: ;
+    regex: (kps);true
+    replacement: $1
+    action: keep
+  - source_labels: [__meta_kubernetes_service_label_app_kubernetes_io_name, __meta_kubernetes_service_labelpresent_app_kubernetes_io_name]
+    separator: ;
+    regex: (prometheus-node-exporter);true
+    replacement: $1
+    action: keep
+  - source_labels: [__meta_kubernetes_endpoint_port_name]
+    separator: ;
+    regex: http-metrics
+    replacement: $1
+    action: keep
+  - source_labels: [__meta_kubernetes_endpoint_address_target_kind, __meta_kubernetes_endpoint_address_target_name]
+    separator: ;
+    regex: Node;(.*)
+    target_label: node
+    replacement: ${1}
+    action: replace
+  - source_labels: [__meta_kubernetes_endpoint_address_target_kind, __meta_kubernetes_endpoint_address_target_name]
+    separator: ;
+    regex: Pod;(.*)
+    target_label: pod
+    replacement: ${1}
+    action: replace
+  - source_labels: [__meta_kubernetes_namespace]
+    separator: ;
+    target_label: namespace
+    replacement: $1
+    action: replace
+  - source_labels: [__meta_kubernetes_service_name]
+    separator: ;
+    target_label: service
+    replacement: $1
+    action: replace
+  - source_labels: [__meta_kubernetes_pod_name]
+    separator: ;
+    target_label: pod
+    replacement: $1
+    action: replace
+  - source_labels: [__meta_kubernetes_pod_container_name]
+    separator: ;
+    target_label: container
+    replacement: $1
+    action: replace
+  - source_labels: [__meta_kubernetes_pod_phase]
+    separator: ;
+    regex: (Failed|Succeeded)
+    replacement: $1
+    action: drop
+  - source_labels: [__meta_kubernetes_service_name]
+    separator: ;
+    target_label: job
+    replacement: ${1}
+    action: replace
+  - source_labels: [__meta_kubernetes_service_label_jobLabel]
+    separator: ;
+    regex: (.+)
+    target_label: job
+    replacement: ${1}
+    action: replace
+  - separator: ;
+    target_label: endpoint
+    replacement: http-metrics
+    action: replace
+  - separator: ;
+    target_label: __tmp_current_shard
+    replacement: "0"
+    action: replace
+  - source_labels: [__tmp_current_shard]
+    separator: ;
+    regex: "0"
+    replacement: $1
+    action: keep
+  - source_labels: [__address__, __tmp_hash]
+    separator: ;
+    regex: (.+);
+    target_label: __tmp_hash
+    replacement: $1
+    action: replace
+  - source_labels: [__tmp_hash]
+    separator: ;
+    modulus: 1
+    target_label: __tmp_hash
+    replacement: $1
+    action: hashmod
+  - source_labels: [__tmp_hash, __tmp_disable_sharding]
+    separator: ;
+    regex: 0;|.+;.+
+    replacement: $1
+    action: keep
+  kubernetes_sd_configs:
+  - role: endpoints
+    kubeconfig_file: ""
+    follow_redirects: true
+    enable_http2: true
+    namespaces:
+      own_namespace: false
+      names:
+      - catsdogs-monitoring
+storage:
+  tsdb:
+    outofordertimewindow: 0
+    retention:
+      time: 2d
+otlp:
+  translation_strategy: UnderscoreEscapingWithSuffixes
+  label_name_underscore_sanitization: true
+  label_name_preserve_multiple_underscores: true

@@ -1,0 +1,62 @@
+# Q2b task 2: the "operations team" notification receiver.
+# Alertmanager POSTs alerts here; each one is written to the pod log, which is the
+# notification evidence:  kubectl logs deploy/ops-webhook -n catsdogs-monitoring
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ops-webhook-script
+  namespace: catsdogs-monitoring
+data:
+  receiver.js: |
+    const http = require('http');
+    http.createServer((req, res) => {
+      let body = '';
+      req.on('data', d => (body += d));
+      req.on('end', () => {
+        try {
+          const msg = JSON.parse(body);
+          for (const a of msg.alerts || []) {
+            console.log(`[${new Date().toISOString()}] NOTIFICATION to ops-team: ` +
+              `${a.status.toUpperCase()} ${a.labels.alertname} severity=${a.labels.severity} ` +
+              `- ${a.annotations.summary} (startsAt=${a.startsAt})`);
+          }
+        } catch (e) { console.log('bad payload', body); }
+        res.end('ok');
+      });
+    }).listen(8080, () => console.log('ops-team webhook receiver listening on :8080'));
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ops-webhook
+  namespace: catsdogs-monitoring
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: ops-webhook }
+  template:
+    metadata:
+      labels: { app: ops-webhook }
+    spec:
+      containers:
+        - name: receiver
+          image: node:22-alpine
+          imagePullPolicy: IfNotPresent
+          command: ["node", "/script/receiver.js"]
+          ports: [{ containerPort: 8080 }]
+          resources:
+            requests: { cpu: 10m, memory: 32Mi }
+            limits: { cpu: 100m, memory: 64Mi }
+          volumeMounts: [{ name: script, mountPath: /script }]
+      volumes:
+        - name: script
+          configMap: { name: ops-webhook-script }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ops-webhook
+  namespace: catsdogs-monitoring
+spec:
+  selector: { app: ops-webhook }
+  ports: [{ port: 8080, targetPort: 8080 }]

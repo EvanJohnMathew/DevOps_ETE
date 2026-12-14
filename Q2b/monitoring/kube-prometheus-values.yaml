@@ -1,0 +1,57 @@
+# Q2b task 1: Prometheus + exporters, installed with the kube-prometheus-stack Helm chart.
+#   helm upgrade --install kps prometheus-community/kube-prometheus-stack -n catsdogs-monitoring \
+#        --create-namespace -f kube-prometheus-values.yaml -f alertmanager-config.yaml
+#
+# Exporters used (all part of the chart):
+#   - kube-state-metrics : Deployment/Pod state (replicas available, restarts, resource limits)
+#   - kubelet / cAdvisor : per-container CPU, memory and network usage
+#   - node-exporter      : node-level CPU / memory / disk
+fullnameOverride: kps
+
+prometheus:
+  service:
+    type: NodePort
+    nodePort: 30090            # http://localhost:30090
+  prometheusSpec:
+    scrapeInterval: 15s
+    evaluationInterval: 15s
+    retention: 2d
+    # Pick up every PrometheusRule / ServiceMonitor in the cluster, not only ones labelled for this release
+    ruleSelectorNilUsesHelmValues: false
+    serviceMonitorSelectorNilUsesHelmValues: false
+    podMonitorSelectorNilUsesHelmValues: false
+    resources:
+      requests: { cpu: 200m, memory: 400Mi }
+      limits: { memory: 1Gi }
+
+alertmanager:
+  service:
+    type: NodePort
+    nodePort: 30093            # http://localhost:30093
+
+grafana:
+  service:
+    type: NodePort
+    nodePort: 30300            # http://localhost:30300
+  # Read-only anonymous access so the dashboard can be viewed (and screenshotted) without a login.
+  # Local lab cluster only - do not do this on a shared cluster.
+  grafana.ini:
+    auth.anonymous:
+      enabled: true
+      org_role: Viewer
+  sidecar:
+    dashboards:
+      enabled: true
+      label: grafana_dashboard   # ConfigMaps with this label are loaded as dashboards
+      searchNamespace: ALL
+
+# Docker Desktop's single node does not expose these control-plane endpoints;
+# scraping them would only produce permanently-down targets.
+kubeEtcd: { enabled: false }
+kubeControllerManager: { enabled: false }
+kubeScheduler: { enabled: false }
+kubeProxy: { enabled: false }
+
+prometheus-node-exporter:
+  hostRootFsMount:
+    enabled: false               # Docker Desktop's root mount is not shared; mounting it fails

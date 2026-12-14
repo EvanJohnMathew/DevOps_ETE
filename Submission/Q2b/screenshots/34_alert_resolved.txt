@@ -1,0 +1,14 @@
+# Step 34: CatsDogsAppDown cleared and RESOLVED notification sent
+
+PS> python 'C:\Users\evanj\Downloads\Devops End Sem\tools\promq.py' wait-alert CatsDogsAppDown cleared 300
+CatsDogsAppDown is cleared (09:29:46)
+
+PS> Start-Sleep 45; python 'C:\Users\evanj\Downloads\Devops End Sem\tools\promq.py' am-alerts
+Alertmanager holds no Cats vs Dogs alerts.
+
+PS> kubectl logs deployment/ops-webhook -n catsdogs-monitoring
+ops-team webhook receiver listening on :8080
+[2026-12-14T03:49:56.331Z] NOTIFICATION to ops-team: FIRING CatsDogsAppDown severity=critical - Cats vs Dogs application is DOWN (startsAt=2026-12-14T03:49:41.331Z)
+[2026-12-14T03:51:26.328Z] NOTIFICATION to ops-team: RESOLVED CatsDogsAppDown severity=critical - Cats vs Dogs application is DOWN (startsAt=2026-12-14T03:49:41.331Z)
+[2026-12-14T03:58:26.298Z] NOTIFICATION to ops-team: FIRING CatsDogsAppDown severity=critical - Cats vs Dogs application is DOWN (startsAt=2026-12-14T03:58:11.331Z)
+[2026-12-14T03:59:56.303Z] NOTIFICATION to ops-team: RESOLVED CatsDogsAppDown severity=critical - Cats vs Dogs application is DOWN (startsAt=2026-12-14T03:58:11.331Z)

@@ -1,0 +1,29 @@
+# Q2b task 2: Alertmanager configuration (Helm values overlay for kube-prometheus-stack).
+# Alerts labelled team="ops" (our Cats vs Dogs rules) are sent to the operations team's
+# webhook (ops-webhook.yaml), which logs every notification it receives.
+# Everything else (chart default rules, the always-firing Watchdog) goes to "null".
+alertmanager:
+  config:
+    global:
+      resolve_timeout: 5m
+    route:
+      receiver: "null"
+      group_by: [alertname, namespace]
+      group_wait: 10s        # wait 10s to batch alerts of the same group
+      group_interval: 30s
+      repeat_interval: 1h
+      routes:
+        - receiver: ops-team
+          matchers:
+            - team = "ops"
+    receivers:
+      - name: "null"
+      - name: ops-team
+        webhook_configs:
+          - url: http://ops-webhook.catsdogs-monitoring.svc.cluster.local:8080/alert
+            send_resolved: true   # also notify when the problem is fixed
+    inhibit_rules:
+      # If the app is fully down, don't also page for "degraded" on the same deployment
+      - source_matchers: [alertname = "CatsDogsAppDown"]
+        target_matchers: [alertname = "CatsDogsReplicasDegraded"]
+        equal: [namespace]

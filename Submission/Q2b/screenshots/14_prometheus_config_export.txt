@@ -1,0 +1,66 @@
+# Step 14: Export the live Prometheus configuration (prometheus.yml)
+
+PS> python 'C:\Users\evanj\Downloads\Devops End Sem\tools\promq.py' prom-config 'C:\Users\evanj\Downloads\Devops End Sem\Submission\Q2b\config\prometheus.yml'
+saved C:\Users\evanj\Downloads\Devops End Sem\Submission\Q2b\config\prometheus.yml
+
+PS> Get-Content 'C:\Users\evanj\Downloads\Devops End Sem\Submission\Q2b\config\prometheus.yml' -TotalCount 60
+global:
+  scrape_interval: 15s
+  scrape_timeout: 10s
+  evaluation_interval: 15s
+  external_labels:
+    prometheus: catsdogs-monitoring/kps-prometheus
+    prometheus_replica: prometheus-kps-prometheus-0
+  metric_name_validation_scheme: utf8
+  scrape_native_histograms: false
+  extra_scrape_metrics: false
+runtime:
+  gogc: 75
+  log_level: info
+alerting:
+  alert_relabel_configs:
+  - separator: ;
+    regex: prometheus_replica
+    replacement: $1
+    action: labeldrop
+  alertmanagers:
+  - follow_redirects: true
+    enable_http2: true
+    scheme: http
+    path_prefix: /
+    timeout: 10s
+    api_version: v2
+    relabel_configs:
+    - source_labels: [__meta_kubernetes_service_name]
+      separator: ;
+      regex: kps-alertmanager
+      replacement: $1
+      action: keep
+    - source_labels: [__meta_kubernetes_endpoint_port_name]
+      separator: ;
+      regex: http-web
+      replacement: $1
+      action: keep
+    kubernetes_sd_configs:
+    - role: endpoints
+      kubeconfig_file: ""
+      follow_redirects: true
+      enable_http2: true
+      namespaces:
+        own_namespace: false
+        names:
+        - catsdogs-monitoring
+rule_files:
+- /etc/prometheus/rules/prometheus-kps-prometheus-rulefiles-0/*.yaml
+- /etc/prometheus/rules/prometheus-kps-prometheus-rulefiles-1/*.yaml
+- /etc/prometheus/rules/prometheus-kps-prometheus-rulefiles-2/*.yaml
+scrape_configs:
+- job_name: serviceMonitor/catsdogs-monitoring/kps-alertmanager/0
+  honor_timestamps: true
+  track_timestamps_staleness: false
+  scrape_interval: 15s
+  scrape_timeout: 10s
+  scrape_protocols:
+  - OpenMetricsText1.0.0
+  - OpenMetricsText0.0.1
+  - PrometheusText1.0.0

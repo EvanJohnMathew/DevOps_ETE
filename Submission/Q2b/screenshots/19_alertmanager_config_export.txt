@@ -1,0 +1,62 @@
+# Step 19: Export the live Alertmanager configuration (alertmanager.yml)
+
+PS> python 'C:\Users\evanj\Downloads\Devops End Sem\tools\promq.py' am-config 'C:\Users\evanj\Downloads\Devops End Sem\Submission\Q2b\config\alertmanager.yml'
+saved C:\Users\evanj\Downloads\Devops End Sem\Submission\Q2b\config\alertmanager.yml
+
+PS> Get-Content 'C:\Users\evanj\Downloads\Devops End Sem\Submission\Q2b\config\alertmanager.yml'
+global:
+  resolve_timeout: 5m
+  http_config:
+    follow_redirects: true
+    enable_http2: true
+  smtp_hello: localhost
+  smtp_require_tls: true
+  smtp_tls_config:
+    insecure_skip_verify: false
+  slack_app_url: https://slack.com/api/chat.postMessage
+  pagerduty_url: https://events.pagerduty.com/v2/enqueue
+  opsgenie_api_url: https://api.opsgenie.com/
+  wechat_api_url: https://qyapi.weixin.qq.com/cgi-bin/
+  victorops_api_url: https://alert.victorops.com/integrations/generic/20131114/alert/
+  telegram_api_url: https://api.telegram.org
+  webex_api_url: https://webexapis.com/v1/messages
+  rocketchat_api_url: https://open.rocket.chat/
+route:
+  receiver: "null"
+  group_by:
+  - alertname
+  - namespace
+  continue: false
+  routes:
+  - receiver: ops-team
+    matchers:
+    - team="ops"
+    continue: false
+  group_wait: 10s
+  group_interval: 30s
+  repeat_interval: 1h
+inhibit_rules:
+- source_matchers:
+  - alertname="CatsDogsAppDown"
+  target_matchers:
+  - alertname="CatsDogsReplicasDegraded"
+  equal:
+  - namespace
+receivers:
+- name: "null"
+  labels:
+    name: "null"
+- name: ops-team
+  labels:
+    name: ops-team
+  webhook_configs:
+  - send_resolved: true
+    http_config:
+      follow_redirects: true
+      enable_http2: true
+    url: <secret>
+    url_file: ""
+    max_alerts: 0
+    timeout: 0s
+templates:
+- /etc/alertmanager/config/*.tmpl
