@@ -1,0 +1,134 @@
+# Pipeline definition - .github/workflows/cicd.yml (build, test, publish, deploy)
+
+PS> Get-Content .github\workflows\cicd.yml
+# Q2a - CI/CD pipeline for the Cats vs Dogs application
+# build -> test -> publish (Docker Hub) -> deploy (Kubernetes)
+name: Cats vs Dogs CI/CD
+
+on:
+  push:
+    branches: [main]          # Task 1: runs automatically on every push to main
+    paths:
+      - "Q1/app/**"
+      - ".github/workflows/cicd.yml"
+  workflow_dispatch:          # manual re-run button
+
+env:
+  IMAGE: evanjohnmathew/cats-dogs
+  APP_DIR: Q1/app
+
+jobs:
+  build:
+    name: Build application and Docker image
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.meta.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        working-directory: ${{ env.APP_DIR }}
+        run: npm install
+
+      - name: Compute image tag
+        id: meta
+        run: echo "tag=v${{ github.run_number }}-${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+
+      - name: Build Docker image
+        run: |
+          docker build -t $IMAGE:${{ steps.meta.outputs.tag }} \
+            --build-arg APP_VERSION=${{ steps.meta.outputs.tag }} $APP_DIR
+          docker save $IMAGE:${{ steps.meta.outputs.tag }} -o image.tar
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: image
+          path: image.tar
+          retention-days: 1
+
+  test:
+    name: Test application
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Unit / smoke tests
+        working-directory: ${{ env.APP_DIR }}
+        run: npm test
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: image
+
+      - name: Container test (run image, check /health)
+        run: |
+          docker load -i image.tar
+          docker run -d --name app -p 3000:3000 $IMAGE:${{ needs.build.outputs.tag }}
+          for i in $(seq 1 10); do
+            curl -sf http://localhost:3000/health && exit 0
+            sleep 2
+          done
+          docker logs app
+          exit 1
+
+  publish:
+    name: Push image to Docker Hub
+    runs-on: ubuntu-latest
+    needs: [build, test]
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: image
+
+      - uses: docker/login-action@v3
+        with:
+          username: evanjohnmathew
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Push version tag and latest
+        run: |
+          TAG=${{ needs.build.outputs.tag }}
+          docker load -i image.tar
+          docker tag $IMAGE:$TAG $IMAGE:latest
+          docker push $IMAGE:$TAG
+          docker push $IMAGE:latest
+
+  deploy:
+    name: Deploy to Kubernetes
+    runs-on: self-hosted          # runner on the machine that hosts the cluster
+    needs: [build, publish]
+    defaults:
+      run:
+        # Windows blocks .ps1 scripts by default; bypass only for this step process
+        shell: powershell -NoProfile -ExecutionPolicy Bypass -Command "& '{0}'"
+    steps:
+      - name: Rolling update to the new image
+        run: |
+          $tag = "${{ needs.build.outputs.tag }}"
+          kubectl config use-context docker-desktop
+          kubectl set image deployment/cats-dogs cats-dogs=${{ env.IMAGE }}:$tag -n catsdogs
+          kubectl annotate deployment cats-dogs -n catsdogs kubernetes.io/change-cause="CI/CD run ${{ github.run_number }}: ${{ env.IMAGE }}:$tag" --overwrite
+          kubectl rollout status deployment/cats-dogs -n catsdogs --timeout=180s
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+
+      - name: Verify deployment
+        run: |
+          kubectl get deployment cats-dogs -n catsdogs -o wide
+          kubectl get pods -n catsdogs -l app=cats-dogs
+          # old pods may still be draining for a few seconds after the rollout: retry for up to 30s
+          for ($i = 1; $i -le 15; $i++) {
+            $h = curl.exe -s http://localhost:30080/health
+            Write-Output "attempt ${i}: $h"
+            if ($h -match "${{ needs.build.outputs.tag }}") { Write-Output "New version is live"; exit 0 }
+            Start-Sleep -Seconds 2
+          }
+          Write-Error "new version not served"; exit 1

@@ -4,6 +4,7 @@
 |---|---|---|
 | 1 (a) Kubernetes Deployment, Service, resources, scaling, rolling update | [Q1a/](Q1a/) | [Q1a/README.md](Q1a/README.md) · PDF in folder |
 | 1 (b) Job, CronJob, ConfigMap, Secret, Helm | [Q1b/](Q1b/) | [Q1b/README.md](Q1b/README.md) · PDF in folder |
+| 2 (a) CI/CD pipeline with GitHub Actions: build, test, Docker Hub, Kubernetes deploy | [Q2a/](Q2a/) | [Q2a/README.md](Q2a/README.md) · PDF in folder |
 
 Each question folder contains:
 - `yaml/` or `helm-chart/`: the manifests to submit

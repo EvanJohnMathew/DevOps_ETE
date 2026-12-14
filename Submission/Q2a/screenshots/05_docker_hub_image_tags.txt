@@ -1,0 +1,18 @@
+# Task 4 - Image published to Docker Hub with version tags (evanjohnmathew/cats-dogs)
+
+PS> (Invoke-RestMethod https://hub.docker.com/v2/repositories/evanjohnmathew/cats-dogs/tags?page_size=10).results | Select-Object name, @{n='pushed (UTC)';e={$_.tag_last_pushed}}, @{n='size MB';e={[math]::Round($_.full_size/1MB,1)}}, digest | Format-Table -AutoSize | Out-String -Width 200
+
+name       pushed (UTC)                size MB digest                                                                 
+----       ------------                ------- ------                                                                 
+latest     2026-12-14T03:40:56.520156Z    58.7 sha256:b867fa31c0163c99bd64ba1fdbe7b20927efd2bbb07f3ef696491c9ce0fdefe1
+v5-413f2c9 2026-12-14T03:40:54.685827Z    58.7 sha256:b867fa31c0163c99bd64ba1fdbe7b20927efd2bbb07f3ef696491c9ce0fdefe1
+v4-3cdb0a5 2026-12-14T03:38:29.612526Z    58.7 sha256:1ae918dc59756204afec481508ed0fb5771d9aeba02c0bc91a3bdd98af4177e0
+v3-dc1fff1 2026-12-14T03:37:06.612457Z    58.7 sha256:6cdbe25790d14c3d04f7b89a4874be9d9391b51b5f5a72e33b1bbf41bb7492c6
+v2-ff2f583 2026-12-14T03:34:52.564021Z    58.7 sha256:d1f6050a1a8ac67328ca0ec9fab46ed3f1ac095c89f80a9bb687db70171b4f3d
+v1-620d836 2026-12-14T03:33:07.113133Z    58.7 sha256:9b26ecc1c20f7a8959f21083ad7f947020eb7b150bf42605ba31bf8c4e79aa5f
+
+PS> docker pull -q evanjohnmathew/cats-dogs:v5-413f2c9
+docker.io/evanjohnmathew/cats-dogs:v5-413f2c9
+
+PS> docker image inspect evanjohnmathew/cats-dogs:v5-413f2c9 --format 'Image {{index .RepoTags 0}}  created {{.Created}}  APP_VERSION={{range .Config.Env}}{{.}} {{end}}'
+Image evanjohnmathew/cats-dogs:v5-413f2c9  created 2026-12-14T03:40:13.929541639Z  APP_VERSION=PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin NODE_VERSION=22.24.0 YARN_VERSION=1.22.22 APP_VERSION=v5-413f2c9 PORT=3000 

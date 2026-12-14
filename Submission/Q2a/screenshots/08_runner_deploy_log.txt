@@ -1,0 +1,8 @@
+# Deploy stage executed on self-hosted runner DESKTOP-OQI4TH7 (runner log excerpt)
+
+PS> Get-ChildItem C:\actions-runner\_diag -Filter Worker_*.log | Sort-Object LastWriteTime | Select-Object -Last 1 | % { Select-String -Path $_.FullName -Pattern 'Job request|Processing step: DisplayName|Step result: |steps finish' | % { $_.Line -replace '^\[(.{20}).*?\] ', '[$1] ' } }
+[2026-12-14 03:41:05Z] Processing step: DisplayName='Rolling update to the new image'
+[2026-12-14 03:41:40Z] Step result: 
+[2026-12-14 03:41:40Z] Processing step: DisplayName='Verify deployment'
+[2026-12-14 03:41:41Z] Step result: 
+[2026-12-14 03:41:41Z] Job result after all job steps finish: Succeeded

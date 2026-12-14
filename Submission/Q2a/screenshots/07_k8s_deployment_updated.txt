@@ -1,0 +1,35 @@
+# Task 5+6 - Kubernetes deployment updated by the pipeline (deploy stage on self-hosted runner)
+
+PS> kubectl rollout history deployment/cats-dogs -n catsdogs
+deployment.apps/cats-dogs 
+REVISION  CHANGE-CAUSE
+1         Initial release cats-dogs:v1
+2         Rolling update to cats-dogs:v2
+3         Inject ConfigMap + Secret (Q1b)
+4         CI/CD run 2: evanjohnmathew/cats-dogs:v2-ff2f583
+5         CI/CD run 3: evanjohnmathew/cats-dogs:v3-dc1fff1
+6         CI/CD run 4: evanjohnmathew/cats-dogs:v4-3cdb0a5
+7         CI/CD run 5: evanjohnmathew/cats-dogs:v5-413f2c9
+
+PS> kubectl get deployment cats-dogs -n catsdogs -o wide
+NAME        READY   UP-TO-DATE   AVAILABLE   AGE   CONTAINERS   IMAGES                                SELECTOR
+cats-dogs   4/4     4            4           35m   cats-dogs    evanjohnmathew/cats-dogs:v5-413f2c9   app=cats-dogs
+
+PS> kubectl get pods -n catsdogs -l app=cats-dogs -o wide
+NAME                         READY   STATUS    RESTARTS   AGE    IP          NODE             NOMINATED NODE   READINESS GATES
+cats-dogs-5cb6578dcc-jxgpj   1/1     Running   0          104s   10.1.0.84   docker-desktop   <none>           <none>
+cats-dogs-5cb6578dcc-lsqfp   1/1     Running   0          89s    10.1.0.85   docker-desktop   <none>           <none>
+cats-dogs-5cb6578dcc-pk4pt   1/1     Running   0          83s    10.1.0.86   docker-desktop   <none>           <none>
+cats-dogs-5cb6578dcc-v8f5f   1/1     Running   0          76s    10.1.0.87   docker-desktop   <none>           <none>
+
+PS> kubectl describe deployment cats-dogs -n catsdogs | Select-String 'Image:|change-cause|Replicas:'
+
+                        kubernetes.io/change-cause: CI/CD run 5: evanjohnmathew/cats-dogs:v5-413f2c9
+Replicas:               4 desired | 4 updated | 4 total | 4 available | 0 unavailable
+    Image:      evanjohnmathew/cats-dogs:v5-413f2c9
+
+PS> 1..4 | % { curl.exe -s http://localhost:30080/health; '' }
+{"status":"ok","version":"v5-413f2c9","pod":"cats-dogs-5cb6578dcc-lsqfp"}
+{"status":"ok","version":"v5-413f2c9","pod":"cats-dogs-5cb6578dcc-lsqfp"}
+{"status":"ok","version":"v5-413f2c9","pod":"cats-dogs-5cb6578dcc-v8f5f"}
+{"status":"ok","version":"v5-413f2c9","pod":"cats-dogs-5cb6578dcc-v8f5f"}

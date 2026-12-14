@@ -1,0 +1,36 @@
+# Task 1 - Developer change committed and pushed to GitHub main (auto-triggers the pipeline)
+
+PS> git log --format='%h  %an <%ae>  %ad  %s' --date=format:'%d-%b-%Y %H:%M' -3
+3cdb0a5  EvanJohnMathew <evanjmathew04@gmail.com>  14-Dec-2026 09:06  Show CI/CD deployment banner on the home page
+ff2f583  EvanJohnMathew <evanjmathew04@gmail.com>  14-Dec-2026 09:04  Fix deploy stage: run PowerShell steps with execution policy bypass on self-hosted runner
+620d836  EvanJohnMathew <evanjmathew04@gmail.com>  14-Dec-2026 08:49  Add Cats vs Dogs app, Kubernetes manifests, Helm chart and CI/CD pipeline
+
+PS> git show --stat --format='commit %H%nAuthor: %an <%ae>%n%n    %s' HEAD
+commit 3cdb0a5fb703b7addc146efab43c4960c9eea0d1
+Author: EvanJohnMathew <evanjmathew04@gmail.com>
+
+    Show CI/CD deployment banner on the home page
+
+ Q1/app/server.js | 1 +
+ 1 file changed, 1 insertion(+)
+
+PS> git show HEAD -- Q1/app/server.js | Select-Object -Skip 6
+diff --git a/Q1/app/server.js b/Q1/app/server.js
+index 4739ead..2642a7b 100644
+--- a/Q1/app/server.js
++++ b/Q1/app/server.js
+@@ -28,6 +28,7 @@ button{font-size:22px;padding:12px 30px;margin:10px;border:0;border-radius:8px;b
+ <div class="box"><h2>🐱 Cats: ${votes.cats}${pct('cats')}</h2><form method="POST" action="/vote/cats"><button>Vote Cats</button></form></div>
+ <div class="box"><h2>🐶 Dogs: ${votes.dogs}${pct('dogs')}</h2><form method="POST" action="/vote/dogs"><button>Vote Dogs</button></form></div>
+ <p class="meta">Served by pod: <b>${os.hostname()}</b> | DB credentials loaded from Secret: <b>${DB_USER && DB_PASS ? 'yes' : 'no'}</b></p>
++<p class="meta">🚀 Built, tested and deployed automatically by the GitHub Actions CI/CD pipeline</p>
+ </body></html>`;
+ }
+ 
+
+PS> git remote -v
+origin	https://github.com/EvanJohnMathew/DevOps_ETE.git (fetch)
+origin	https://github.com/EvanJohnMathew/DevOps_ETE.git (push)
+
+PS> git status -sb | Select-Object -First 1
+## main...origin/main
