@@ -1,0 +1,25 @@
+# Task 5 - Build the Docker image, tag it and push it to Docker Hub
+
+PS> docker build -q -t evanjohnmathew/task-board:1.0.0 Q3
+sha256:402f0369e802dff6a337575721bf63837d2784345f1172d5ae0eb15ca1752256
+
+PS> docker tag evanjohnmathew/task-board:1.0.0 evanjohnmathew/task-board:latest
+
+
+PS> docker images evanjohnmathew/task-board
+IMAGE                              ID             DISK USAGE   CONTENT SIZE   EXTRA
+evanjohnmathew/task-board:1.0.0    402f0369e802        256MB         62.4MB        
+evanjohnmathew/task-board:latest   402f0369e802        256MB         62.4MB        
+
+PS> docker push -q evanjohnmathew/task-board:1.0.0
+docker.io/evanjohnmathew/task-board:1.0.0
+
+PS> docker push -q evanjohnmathew/task-board:latest
+docker.io/evanjohnmathew/task-board:latest
+
+PS> (Invoke-RestMethod https://hub.docker.com/v2/repositories/evanjohnmathew/task-board/tags).results | Select-Object name, tag_last_pushed, @{n='size MB';e={[math]::Round($_.full_size/1MB,1)}}, digest | Format-Table -AutoSize | Out-String -Width 200
+
+name   tag_last_pushed             size MB digest                                                                 
+----   ---------------             ------- ------                                                                 
+latest 2026-12-14T03:53:13.808859Z    59.5 sha256:402f0369e802dff6a337575721bf63837d2784345f1172d5ae0eb15ca1752256
+1.0.0  2026-12-14T03:53:09.294554Z    59.5 sha256:402f0369e802dff6a337575721bf63837d2784345f1172d5ae0eb15ca1752256

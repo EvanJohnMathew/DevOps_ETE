@@ -1,0 +1,44 @@
+# Task 1 - Configure Git locally and connect the project to the GitHub repository
+
+PS> git --version
+git version 2.45.1.windows.1
+
+PS> git config --global user.name
+EvanJohnMathew
+
+PS> git config --global user.email
+evanjmathew04@gmail.com
+
+PS> git remote -v
+origin	https://github.com/EvanJohnMathew/DevOps_ETE.git (fetch)
+origin	https://github.com/EvanJohnMathew/DevOps_ETE.git (push)
+
+PS> git branch --show-current
+main
+
+PS> git add Q3 .github/workflows/q3-ci.yml 2>$null; git status --short
+A  .github/workflows/q3-ci.yml
+ M .gitignore
+A  Q3/.dockerignore
+A  Q3/.gitignore
+A  Q3/Dockerfile
+A  Q3/README.md
+A  Q3/app.js
+A  Q3/docker-compose.yml
+A  Q3/package-lock.json
+A  Q3/package.json
+A  Q3/server.js
+A  Q3/test.js
+?? Q2b/
+?? Submission/Q2b/
+?? tools/promq.py
+
+PS> git commit -q -m 'Add Q3 Task Board: Node.js + MongoDB app, Dockerfile, Docker Compose and CI workflow'; git log --format='%h  %an <%ae>  %s' -1
+8f850b1  EvanJohnMathew <evanjmathew04@gmail.com>  Add Q3 Task Board: Node.js + MongoDB app, Dockerfile, Docker Compose and CI workflow
+
+PS> git push origin main 2>&1 | % { $_.ToString() }
+To https://github.com/EvanJohnMathew/DevOps_ETE.git
+   9e65666..8f850b1  main -> main
+
+PS> git ls-remote --heads origin
+8f850b1d5446d7f3a9433a6f655abdc7bbabe902	refs/heads/main

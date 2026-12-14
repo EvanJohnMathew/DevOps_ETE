@@ -1,0 +1,44 @@
+# Task 7 - Persistent storage: data survives removing and recreating the containers
+
+PS> docker exec taskboard-mongo mongosh taskboard --quiet --eval 'db.tasks.countDocuments()'
+3
+
+PS> docker compose down 2>&1 | % { $_.ToString() }
+ Container taskboard-app Stopping 
+ Container taskboard-app Stopped 
+ Container taskboard-app Removing 
+ Container taskboard-app Removed 
+ Container taskboard-mongo Stopping 
+ Container taskboard-mongo Stopped 
+ Container taskboard-mongo Removing 
+ Container taskboard-mongo Removed 
+ Network q3_taskboard-net Removing 
+ Network q3_taskboard-net Removed 
+
+PS> docker ps -a --filter name=taskboard --format '{{.Names}}'; '(no taskboard containers left)'
+(no taskboard containers left)
+
+PS> docker volume ls --filter name=mongo-data
+DRIVER    VOLUME NAME
+local     q3_mongo-data
+
+PS> docker volume inspect q3_mongo-data --format 'Volume {{.Name}}  driver={{.Driver}}  mountpoint={{.Mountpoint}}'
+Volume q3_mongo-data  driver=local  mountpoint=/var/lib/docker/volumes/q3_mongo-data/_data
+
+PS> docker compose up -d --wait 2>&1 | Select-String 'Healthy|Created' | % { $_.ToString() }
+ Network q3_taskboard-net Created 
+ Container taskboard-mongo Created 
+ Container taskboard-app Created 
+ Container taskboard-mongo Healthy 
+ Container taskboard-mongo Healthy 
+ Container taskboard-app Healthy 
+
+PS> docker exec taskboard-mongo mongosh taskboard --quiet --eval 'db.tasks.find({}, {_id:0, title:1}).toArray()'
+[
+  { title: 'Prepare DevOps exam submission' },
+  { title: 'Push image to Docker Hub' },
+  { title: 'Run app with Docker Compose' }
+]
+
+PS> curl.exe -s http://localhost:3000/health
+{"status":"ok","database":"connected","host":"cb3d79ffcf2d"}

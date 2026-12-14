@@ -1,0 +1,24 @@
+# Task 8 - Verify the application is running and storing data in MongoDB
+
+PS> curl.exe -s http://localhost:3000/health
+{"status":"ok","database":"connected","host":"5e761d71ccf8"}
+
+PS> curl.exe -s -o NUL -w 'POST /tasks -> HTTP %{http_code}\n' -d 'title=Prepare DevOps exam submission' http://localhost:3000/tasks
+POST /tasks -> HTTP 303
+
+PS> curl.exe -s -o NUL -w 'POST /tasks -> HTTP %{http_code}\n' -d 'title=Push image to Docker Hub' http://localhost:3000/tasks
+POST /tasks -> HTTP 303
+
+PS> curl.exe -s -o NUL -w 'POST /tasks -> HTTP %{http_code}\n' -d 'title=Run app with Docker Compose' http://localhost:3000/tasks
+POST /tasks -> HTTP 303
+
+PS> docker exec taskboard-mongo mongosh taskboard --quiet --eval 'db.tasks.find({}, {_id:0, title:1}).toArray()'
+[
+  { title: 'Prepare DevOps exam submission' },
+  { title: 'Push image to Docker Hub' },
+  { title: 'Run app with Docker Compose' }
+]
+
+PS> docker compose logs app --tail 5
+taskboard-app  | Task Board listening on port 3000
+taskboard-app  | Connected to MongoDB

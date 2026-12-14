@@ -1,0 +1,37 @@
+# Node.js Task Board + MongoDB
+services:
+  app:
+    image: evanjohnmathew/task-board:1.0.0
+    build: .
+    container_name: taskboard-app
+    ports:
+      - "3000:3000"              # only the web app is published to the host
+    environment:
+      MONGO_URL: mongodb://mongo:27017/taskboard   # "mongo" = service name, resolved by Docker DNS
+    depends_on:
+      mongo:
+        condition: service_healthy
+    networks:
+      - taskboard-net
+    restart: unless-stopped
+
+  mongo:
+    image: mongo:7
+    container_name: taskboard-mongo
+    volumes:
+      - mongo-data:/data/db      # persistent storage: survives container removal
+    networks:
+      - taskboard-net            # not published to the host: reachable only by the app
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+networks:
+  taskboard-net:
+    driver: bridge
+
+volumes:
+  mongo-data:

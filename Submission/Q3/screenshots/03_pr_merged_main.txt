@@ -1,0 +1,31 @@
+# Task 2 - Pull Request merged into main: sync local main
+
+PS> git checkout main 2>&1 | % { $_.ToString() }
+M	.gitignore
+Your branch is up to date with 'origin/main'.
+Switched to branch 'main'
+
+PS> git pull origin main 2>&1 | % { $_.ToString() }
+From https://github.com/EvanJohnMathew/DevOps_ETE
+ * branch            main       -> FETCH_HEAD
+   8f850b1..76b80c2  main       -> origin/main
+Updating 8f850b1..76b80c2
+Fast-forward
+ Q3/app.js  | 11 +++++++++--
+ Q3/test.js |  3 +++
+ 2 files changed, 12 insertions(+), 2 deletions(-)
+
+PS> git log --graph --format='%h  %an <%ae>  %s' -5
+*   76b80c2  Evan John Mathew <115658102+EvanJohnMathew@users.noreply.github.com>  Merge pull request #1 from EvanJohnMathew/feature/delete-task
+|\  
+| * 9947dcd  EvanJohnMathew <evanjmathew04@gmail.com>  Add delete button to remove tasks
+|/  
+* 8f850b1  EvanJohnMathew <evanjmathew04@gmail.com>  Add Q3 Task Board: Node.js + MongoDB app, Dockerfile, Docker Compose and CI workflow
+* 9e65666  EvanJohnMathew <evanjmathew04@gmail.com>  Add Q2a CI/CD submission: pipeline evidence, screenshots and report
+* 413f2c9  EvanJohnMathew <evanjmathew04@gmail.com>  Handle SIGTERM for graceful pod shutdown and retry post-deploy health check
+
+PS> git branch -a
+  feature/delete-task
+* main
+  remotes/origin/feature/delete-task
+  remotes/origin/main

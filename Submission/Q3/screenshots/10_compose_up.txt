@@ -1,0 +1,31 @@
+# Task 8 - Start the containers with Docker Compose
+
+PS> docker compose up -d --wait 2>&1 | % { $_.ToString() }
+ Network q3_taskboard-net Creating 
+ Network q3_taskboard-net Created 
+ Volume q3_mongo-data Creating 
+ Volume q3_mongo-data Created 
+ Container taskboard-mongo Creating 
+ Container taskboard-mongo Created 
+ Container taskboard-app Creating 
+ Container taskboard-app Created 
+ Container taskboard-mongo Starting 
+ Container taskboard-mongo Started 
+ Container taskboard-mongo Waiting 
+ Container taskboard-mongo Healthy 
+ Container taskboard-app Starting 
+ Container taskboard-app Started 
+ Container taskboard-mongo Waiting 
+ Container taskboard-app Waiting 
+ Container taskboard-mongo Healthy 
+ Container taskboard-app Healthy 
+
+PS> docker compose ps
+NAME              IMAGE                             COMMAND                  SERVICE   CREATED          STATUS                    PORTS
+taskboard-app     evanjohnmathew/task-board:1.0.0   "docker-entrypoint.s…"   app       28 seconds ago   Up 16 seconds (healthy)   0.0.0.0:3000->3000/tcp, [::]:3000->3000/tcp
+taskboard-mongo   mongo:7                           "docker-entrypoint.s…"   mongo     28 seconds ago   Up 28 seconds (healthy)   27017/tcp
+
+PS> docker ps --filter name=taskboard --format 'table {{.Names}}\t{{.Image}}\t{{.Status}}\t{{.Ports}}'
+NAMES             IMAGE                             STATUS                    PORTS
+taskboard-app     evanjohnmathew/task-board:1.0.0   Up 17 seconds (healthy)   0.0.0.0:3000->3000/tcp, [::]:3000->3000/tcp
+taskboard-mongo   mongo:7                           Up 29 seconds (healthy)   27017/tcp

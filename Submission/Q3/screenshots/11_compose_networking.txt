@@ -1,0 +1,23 @@
+# Task 7 - Networking: custom bridge network, service-name DNS, MongoDB not exposed to host
+
+PS> docker network ls --filter name=taskboard
+NETWORK ID     NAME               DRIVER    SCOPE
+d4ff625ecbbb   q3_taskboard-net   bridge    local
+
+PS> docker network inspect q3_taskboard-net --format 'Network {{.Name}}  driver={{.Driver}}  subnet={{range .IPAM.Config}}{{.Subnet}}{{end}}'
+Network q3_taskboard-net  driver=bridge  subnet=172.20.0.0/16
+
+PS> docker network inspect q3_taskboard-net --format '{{range .Containers}}{{.Name}}  {{.IPv4Address}}{{println}}{{end}}'
+taskboard-mongo  172.20.0.2/16
+taskboard-app  172.20.0.3/16
+
+PS> docker exec taskboard-app nslookup mongo 2>&1 | Select-Object -Last 3
+Name:	mongo
+Address: 172.20.0.2
+
+PS> docker exec taskboard-app printenv MONGO_URL
+mongodb://mongo:27017/taskboard
+
+PS> docker inspect taskboard-app taskboard-mongo --format '{{.Name}} host port bindings: {{json .HostConfig.PortBindings}}'
+/taskboard-app host port bindings: {"3000/tcp":[{"HostIp":"","HostPort":"3000"}]}
+/taskboard-mongo host port bindings: {}

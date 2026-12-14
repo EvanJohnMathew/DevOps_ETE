@@ -1,0 +1,34 @@
+# Task 2 - Create feature branch, make a code change, commit and push it
+
+PS> git branch --show-current
+feature/delete-task
+
+PS> git diff --stat
+warning: in the working copy of 'Q3/app.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Q3/test.js', LF will be replaced by CRLF the next time Git touches it
+ Q3/app.js  | 11 +++++++++--
+ Q3/test.js |  3 +++
+ 2 files changed, 12 insertions(+), 2 deletions(-)
+
+PS> Set-Location Q3; npm run build 2>&1 | Select-Object -Last 1; npm test 2>&1 | Select-Object -Last 1
+Build OK
+All tests passed
+
+PS> git add Q3; git commit -q -m 'Add delete button to remove tasks'; git log --oneline --format='%h  %an <%ae>  %s' -2
+warning: in the working copy of 'Q3/app.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Q3/test.js', LF will be replaced by CRLF the next time Git touches it
+9947dcd  EvanJohnMathew <evanjmathew04@gmail.com>  Add delete button to remove tasks
+8f850b1  EvanJohnMathew <evanjmathew04@gmail.com>  Add Q3 Task Board: Node.js + MongoDB app, Dockerfile, Docker Compose and CI workflow
+
+PS> git push -u origin feature/delete-task 2>&1 | % { $_.ToString() }
+remote: 
+remote: Create a pull request for 'feature/delete-task' on GitHub by visiting:        
+remote:      https://github.com/EvanJohnMathew/DevOps_ETE/pull/new/feature/delete-task        
+remote: 
+branch 'feature/delete-task' set up to track 'origin/feature/delete-task'.
+To https://github.com/EvanJohnMathew/DevOps_ETE.git
+ * [new branch]      feature/delete-task -> feature/delete-task
+
+PS> git ls-remote --heads origin
+9947dcda097bc38fa282fb009684c913217d00a7	refs/heads/feature/delete-task
+8f850b1d5446d7f3a9433a6f655abdc7bbabe902	refs/heads/main
