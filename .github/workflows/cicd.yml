@@ -1,4 +1,4 @@
-# Q2a - CI/CD pipeline for the Cats vs Dogs application
+﻿# Q2a - CI/CD pipeline for the Cats vs Dogs application
 # build -> test -> publish (Docker Hub) -> deploy (Kubernetes)
 name: Cats vs Dogs CI/CD
 
@@ -103,9 +103,12 @@ jobs:
     name: Deploy to Kubernetes
     runs-on: self-hosted          # runner on the machine that hosts the cluster
     needs: [build, publish]
+    defaults:
+      run:
+        # Windows blocks .ps1 scripts by default; bypass only for this step process
+        shell: powershell -NoProfile -ExecutionPolicy Bypass -Command "& '{0}'"
     steps:
       - name: Rolling update to the new image
-        shell: powershell
         run: |
           $tag = "${{ needs.build.outputs.tag }}"
           kubectl config use-context docker-desktop
@@ -115,7 +118,6 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit 1 }
 
       - name: Verify deployment
-        shell: powershell
         run: |
           kubectl get deployment cats-dogs -n catsdogs -o wide
           kubectl get pods -n catsdogs -l app=cats-dogs
