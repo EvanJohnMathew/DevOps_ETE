@@ -1,6 +1,6 @@
 // Task Board: a basic Node.js (Express) web app that stores tasks in MongoDB.
 const express = require('express');
-const { MongoClient } = require('mongodb');
+const { MongoClient, ObjectId } = require('mongodb');
 const os = require('os');
 
 const app = express();
@@ -26,7 +26,8 @@ li{background:#fff;margin:8px 0;padding:12px;border-radius:6px;box-shadow:0 1px 
 .meta{color:#777;font-size:13px}</style></head><body>
 <h1>📝 Task Board</h1>
 <form method="POST" action="/tasks"><input name="title" placeholder="New task" required maxlength="200"><button>Add</button></form>
-<ul style="padding:0">${list.map(t => `<li>${esc(t.title)}</li>`).join('')}</ul>
+<ul style="padding:0">${list.map(t => `<li>${esc(t.title)}
+<form method="POST" action="/tasks/${t._id}/delete" style="display:inline;float:right"><button style="background:#e55353;padding:2px 10px;font-size:13px">Delete</button></form></li>`).join('')}</ul>
 <p class="meta">Tasks stored in MongoDB: ${list.length} | Served by container ${os.hostname()}</p>
 </body></html>`);
 });
@@ -35,6 +36,12 @@ app.post('/tasks', async (req, res) => {
   const title = (req.body.title || '').trim().slice(0, 200);
   if (!title) return res.status(400).send('Title is required');
   await tasks.insertOne({ title, created: new Date() });
+  res.redirect(303, '/');
+});
+
+app.post('/tasks/:id/delete', async (req, res) => {
+  if (!ObjectId.isValid(req.params.id)) return res.status(400).send('Invalid task id');
+  await tasks.deleteOne({ _id: new ObjectId(req.params.id) });
   res.redirect(303, '/');
 });
 

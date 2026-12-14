@@ -17,6 +17,9 @@ const server = app.listen(0, async () => {
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'title=' });
     assert.strictEqual(empty.status, 400);
 
+    const badDelete = await fetch(`${base}/tasks/not-an-id/delete`, { method: 'POST', redirect: 'manual' });
+    assert.strictEqual(badDelete.status, 400);
+
     console.log('All tests passed');
   } catch (e) {
     console.error('Test failed:', e.message);
