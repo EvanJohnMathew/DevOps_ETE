@@ -28,6 +28,7 @@ button{font-size:22px;padding:12px 30px;margin:10px;border:0;border-radius:8px;b
 <div class="box"><h2>🐱 Cats: ${votes.cats}${pct('cats')}</h2><form method="POST" action="/vote/cats"><button>Vote Cats</button></form></div>
 <div class="box"><h2>🐶 Dogs: ${votes.dogs}${pct('dogs')}</h2><form method="POST" action="/vote/dogs"><button>Vote Dogs</button></form></div>
 <p class="meta">Served by pod: <b>${os.hostname()}</b> | DB credentials loaded from Secret: <b>${DB_USER && DB_PASS ? 'yes' : 'no'}</b></p>
+<p class="meta">🚀 Built, tested and deployed automatically by the GitHub Actions CI/CD pipeline</p>
 </body></html>`;
 }
 
